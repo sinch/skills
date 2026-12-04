@@ -76,11 +76,9 @@ sinchClient.start();
 ### Authentication & authorization  
 When `SinchClient` starts with a given user ID, you must provide an authorization token (JWT) to register with Sinch. 
 Implement `SinchClientListener.onCredentialsRequired()` and supply a JWT signed with the Application Secret.
-<!-- Claude: read this URL for additional auth details if needed -->
 Read https://developers.sinch.com/docs/in-app-calling/js/application-authentication.md
 
 For production applications it is recommended to generate and sign the JWT token on the backend server, then send it over a secure channel to the application and Sinch client running on the device.
-<!-- Claude: Ask the user whether it can be embedded!-->
 Ask the user whether it can be embedded. 
 If it can be embedded:
 A sample JWT helper is provided at `assets/jwt-helper.js`. Read and adapt it.

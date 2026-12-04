@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file. Individual skills have their own versions in metadata.
 
+## 2026-12-03
+
+### Changed
+
+- Shared policy `sinch-shared-policy@8` — for an API that uses project-level authentication and is not implemented in the SDK, keep the SDK and call it through its low-level HTTP client when it has one (Node.js `sinch.http` 1.9.0+, Python `sinch_client.http` 2.5.0+, Java `SinchClient.http()` 2.5.0+) instead of plain direct HTTP. .NET has no such client and still uses direct HTTP. Regenerated in every skill; skills whose only change is the policy are bumped to the next minor version (`sinch-authentication`, `sinch-numbers-api` and `sinch-voice-api` v1.5.0; `sinch-mailgun`, `sinch-mailgun-inspect`, `sinch-mailgun-optimize`, `sinch-mailgun-validate`, `sinch-mms`, `sinch-sms`, `sinch-verification-api`, `sinch-whatsapp` v1.4.0; `sinch-onboarding` v1.1.0).
+- `sinch-porting-api`, `sinch-number-order-api`, `sinch-imported-numbers-hosting-orders`, `sinch-provisioning-api`, `sinch-elastic-sip-trunking`, `sinch-fax-api` (Java, Python), `sinch-number-lookup-api` v1.4.0 and `sinch-10dlc` v1.5.0 — recommend the SDK's low-level HTTP client in Node.js, Python and Java instead of a separate HTTP library. `sinch-provisioning-api` also calls WhatsApp/RCS access tokens "channel credentials" in its Security section.
+- `sinch-sdks` v1.4.0 — Product Coverage now routes unsupported project-authenticated products to the SDK's HTTP client. Python now has a full set of task-oriented references in `references/python/` (`init`, `architecture`, `errors`, `pagination`, `http-client`, `custom-transport`, `sinch-events`), replacing `references/sdk-init-python.md`: installation, credentials, regions, retries, timeouts and logging; how the client is organized and named; error handling; pagination; the low-level HTTP client (`sinch_client.http`, Python SDK 2.5.0+); custom transports; and Sinch Events (webhooks), including how the SDK renames webhook and callback to event and event destination. The new "SDK References" section routes by task and expects the same file names for Node.js, Java and .NET, which keep their init references for now. The skill description now also triggers on SDK errors, pagination, the HTTP client, custom transports and Sinch Events. Key Concepts, Common Patterns and Gotchas were shortened to what applies across languages. Latest Python SDK version updated to 2.5.0. Node.js now has the same task-oriented references in `references/node/`, replacing `references/sdk-init-node.md`, written from a read of the Node.js SDK 1.9.0 source and checked against the published package. They cover installation and lazy credential validation, regions, retries, timeouts and logging; how request objects and wire field names work (no casing conversion, no URL encoding, date revival, Voice v2 idempotency keys); the error classes and their string `data`; `ApiListPromise` pagination; the low-level HTTP client (`sinch.http`, Node.js SDK 1.9.0+); request and response plugins, and proxies through the global agent, since the Node.js SDK has no pluggable transport; and the webhook handler classes, including the raw-body rules and the Fax handler that does not validate. Latest Node.js SDK version updated to 1.9.0 and Java to 2.5.0.
+- Sinch Functions and the Sinch CLI are generally available: beta wording removed from `sinch-functions`, `sinch-functions-node`, `sinch-functions-dotnet` and `sinch-cli` (and the README).
+- SKILL.md bodies kept under 24 KB so Antigravity, which loads only the first 24,000 bytes, sees the whole file (PD-529). Detail moved into `references/` and linked from the main file; frontmatter unchanged.
+  - `sinch-cli` v1.4.0 — new `references/functions.md` and `references/config-and-ci.md`. The `sinch skills uninstall` warning now reads as an instruction to ask the user first.
+  - `sinch-conversation-api` v2.3.0 — new `references/messaging-patterns.md` and `references/troubleshooting.md`.
+  - `sinch-functions-node` v1.4.0 and `sinch-functions-dotnet` v1.4.0 — new `references/function-context.md` and `references/http-endpoints-and-auth.md`; voice detail moved into `references/voice.md`.
+  - `sinch-get-started` v1.1.0 stays a single SKILL.md, because it is also served as a page on sinch.com without `references/`. The chat-app step now points to the host file's exact clicks.
+- `sinch-functions-node` — documents the `protected/` folder (static files served only after login) and that `assets/` is read by code and never served; only `dist/`, `node_modules/`, `package.json`, `assets/`, `public/` and `protected/` are deployed.
+- `sinch-functions` v1.4.0 — platform overview no longer calls Functions beta or free during beta.
+- `sinch-voice-api-v2` v0.5.0 — the 401 troubleshooting row says to request a new OAuth2 bearer token; wording of the v1/v2 choice tightened.
+
+### Fixed
+
+- `sinch-in-app-calling` v1.4.0 — `assets/jwt-helper.js` set the token expiry to 600,000 seconds (about a week) instead of 600 seconds (10 minutes). Removed agent-directed HTML comments from the Android, iOS and JavaScript references.
+- `sinch-rcs` v1.4.0 — `scripts/send_calendar.cjs` now requires `--cal-title` and passes the fallback SMS and sender options through to the request.
+
 ## 2026-11-27
 
 ### Added

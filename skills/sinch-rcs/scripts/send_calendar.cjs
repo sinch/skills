@@ -59,8 +59,8 @@ function parseArguments() {
         process.exit(0);
     }
 
-    if (!values.to || !values.message || !values["event-start"] || !values["event-end"] || !values["event-title"] || !values["event-fallback-url"]) {
-        console.error("Error: --to, --message, --event-start, --event-end, --event-title, and --event-fallback-url are required");
+    if (!values.to || !values.message || !values["cal-title"] || !values["event-start"] || !values["event-end"] || !values["event-title"] || !values["event-fallback-url"]) {
+        console.error("Error: --to, --message, --cal-title, --event-start, --event-end, --event-title, and --event-fallback-url are required");
         process.exit(1);
     }
 
@@ -173,6 +173,8 @@ async function main() {
             postback: args.postback,
         },
         region,
+        args.fallbackSms,
+        args.sender,
     );
 
     console.log(JSON.stringify(result, null, 2));

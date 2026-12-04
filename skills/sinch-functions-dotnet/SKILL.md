@@ -3,7 +3,7 @@ name: sinch-functions-dotnet
 description: "Write C#/.NET Sinch Functions with the `Sinch.Functions.Runtime` NuGet package. Use when writing or editing a function controller: answering and controlling calls with Voice API v2, IVR menus, placing, bridging or transferring calls, realtime AI voice agents, SMS/WhatsApp/RCS webhooks, custom HTTP endpoints, dependency injection, cache/storage/database and authorization. Run and deploy with the sinch-cli skill."
 metadata:
   author: Sinch
-  version: 1.3.0
+  version: 1.4.0
   category: Functions
   tags: functions, csharp, dotnet, aspnet, serverless, voice, svaml, ivr, voice-agent, conversation-webhooks, runtime
   uses:
@@ -20,8 +20,6 @@ metadata:
 
 ## Overview
 
-Sinch Functions is in beta: free during the beta period, and the API may change before general availability.
-
 Package: `Sinch.Functions.Runtime` (NuGet). Write C# functions using ASP.NET controller patterns with dependency injection, answering phone calls, handling conversation webhooks, and serving custom HTTP endpoints.
 
 This skill describes `Sinch.Functions.Runtime` 0.3.17 and later, where a voice handler is an `OnIncoming(Call, CommandBuilder)` override. Earlier releases used a `Handlers` property returning `CallHandlers`. That surface was removed, so do not generate it. Voice API v2 is what `Context.Voice` is and what a new function is written against. The unversioned name always means the current API: `Context.Voice` is `SinchFunctions.Voice.V2.Client`. The v2 sections below lead this skill because developers.sinch.com does not yet have a Functions-on-v2 page. Existing Voice v1 controllers keep running unchanged; see [Voice v1 callbacks](https://developers.sinch.com/docs/functions/functions/concepts/voice-callbacks.md).
@@ -35,13 +33,13 @@ This skill describes `Sinch.Functions.Runtime` 0.3.17 and later, where a voice h
 
 ## Agent Instructions
 
-> **Policy gate `sinch-shared-policy@7` (`sha256:587240ed6627`):** The policy digest below is binding as written. Before implementation or live execution, read [the full shared Sinch policy](references/shared-policy.md) once per conversation — skip it if this exact ID/version/fingerprint is already loaded; read it if the version is newer or the fingerprint differs. This skill's canonical operation routes live in its Agent Instructions and Links sections.
+> **Policy gate `sinch-shared-policy@8` (`sha256:2a3fbec3a18a`):** The policy digest below is binding as written. Before implementation or live execution, read [the full shared Sinch policy](references/shared-policy.md) once per conversation — skip it if this exact ID/version/fingerprint is already loaded; read it if the version is newer or the fingerprint differs. This skill's canonical operation routes live in its Agent Instructions and Links sections.
 
 <!-- sinch-policy-digest: start (generated; edit docs/SINCH_SHARED_POLICY.md and run scripts/sync_sinch_skill_references.py) -->
 **Sinch policy digest (binding):**
 
 1. Load the shared policy once per conversation; skip duplicate copies bearing the same ID/version/fingerprint.
-2. Infer product, language, region, and environment from the request and workspace; ask one combined question only for true blockers. Prefer the official Sinch SDK unless the request or workspace decides otherwise or no official SDK covers the language or operation.
+2. Infer product, language, region, and environment from the request and workspace; ask one combined question only for true blockers. Prefer the official Sinch SDK unless the request or workspace decides otherwise or no official SDK covers the language. For a project-authenticated API that the SDK does not implement, use the SDK's low-level HTTP client when it has one (Node.js 1.9.0+, Python 2.5.0+, Java 2.5.0+; not .NET) instead of a separate HTTP stack.
 3. Code-generation approval is not execution approval. Classify every operation (read-only / reversible / billable / destructive) and obtain explicit approval before billable or destructive calls.
 4. Tier B facts — endpoint paths, methods, field names, enums, limits, webhook payloads, signature algorithms, SDK signatures — require fetching the exact canonical document in the current session before use.
 5. Bundled scripts, references, and examples are Tier C: illustrations, never schema authority. Never promote example values to production defaults.
@@ -129,40 +127,19 @@ public class FunctionController(FunctionContext context, IConfiguration configur
 
 ## Key Concepts
 
+### Reference files
+
+| Open | When you need |
+|---|---|
+| [voice.md](references/voice.md) | Override signatures, builder commands, live-leg rule, voice gotchas, IVR/agent examples, `Context.Voice`, webhook signatures |
+| [function-context.md](references/function-context.md) | The full `FunctionContext` shape; a client for a product not pre-wired on `Context` |
+| [http-endpoints-and-auth.md](references/http-endpoints-and-auth.md) | Custom controllers, `[Authorize]` and `/login`, `ISinchFunctionInit` DI |
+| [context-services.md](references/context-services.md) | Cache, storage, and database APIs |
+| [conversation.md](references/conversation.md) | `SinchConversationController` overrides, event helpers, replies |
+
 ### FunctionContext and the bundled Sinch SDK
 
-Injected via DI into controllers and services:
-
-```csharp
-public class FunctionContext
-{
-    public IConfiguration Configuration { get; }
-    public IFunctionCache Cache { get; }
-    public IFunctionStorage Storage { get; }
-    public IFunctionDatabase Database { get; }
-    public ILogger Logger { get; }
-    public Client Voice { get; }                          // SinchFunctions.Voice.V2.Client — always present
-    public ISinchConversation? Conversation { get; }      // pre-authenticated when configured
-    public ISinchSms? Sms { get; }                        // pre-authenticated when configured
-    public ISinchNumbers? Numbers { get; }                // pre-authenticated when configured
-    public ISinchVerificationClient? Verification { get; } // pre-authenticated when configured
-}
-```
-
-*(Summary only — confirm exact property names and types against the authoritative [Function context reference](https://developers.sinch.com/docs/functions/reference/function-context.md) before implementing.)*
-
-**The official `Sinch` NuGet package is bundled and pre-authenticated for every product** — you never add it yourself or write auth code. These five clients are ready on `Context` from environment variables the platform injects; if a product's credentials aren't set the property is `null` (except `Context.Voice`, always present) — check before calling: `if (Context.Sms != null) await Context.Sms.Batches.Send(...)`. Note the asymmetry with the Node.js runtime: it does not pre-wire a Verification client on `context`. For any other product (Number Lookup, Fax, Elastic SIP Trunking, ...), construct that product's client yourself from the same project credentials — no extra NuGet package needed, since `Sinch.Functions.Runtime` already carries a `PackageReference` to `Sinch`:
-
-```csharp
-using Sinch;
-
-var sinch = new SinchClient(
-    Context.Configuration["PROJECT_ID"]!,
-    Context.Configuration["PROJECT_ID_API_KEY"]!,
-    Context.Configuration["PROJECT_ID_API_SECRET"]!);
-```
-
-See the `sinch-sdks` skill for the `SinchClient` constructor and the product skill (e.g. `sinch-number-lookup-api`) for its API.
+`FunctionContext` is injected via DI: `Configuration`, `Cache`, `Storage`, `Database`, `Logger`, and pre-authenticated SDK clients — `Voice` (always present) plus `Conversation`, `Sms`, `Numbers`, `Verification` (`null` without credentials; confirm the shape against the canonical doc). The `Sinch` NuGet package is already bundled: never add it or write auth code. Other products: **[references/function-context.md](references/function-context.md)**.
 
 ### Controllers — which base class to pick
 
@@ -175,28 +152,20 @@ See the `sinch-sdks` skill for the `SinchClient` constructor and the product ski
 
 You can have multiple controllers in one project — a `FunctionController : SinchVoiceController` and a `StatusController : SinchController` side-by-side is common.
 
-### Routing calls to the function
-
-An inbound call reaches the function through a **Voice v2 service**. `sinch functions init` picks one and writes its id to `appsettings.json` as `VOICE_SERVICE_ID`; `sinch functions deploy` then points that service's webhook at the deployed function. A phone number is bound to a service by its RTC application id, which is the service id.
-
-`VOICE_SERVICE_ID` is the marker of a v2 function. `VOICE_APPLICATION_KEY` is the v1 marker.
-
 ### Call lifecycle
 
-Inbound events are CloudEvents posted to the function root. `SinchVoiceController` routes each one to a virtual method, and you override only the ones you answer. Anything you do not override returns `CallFlow.None`, which answers `204`.
+An inbound call reaches the function through a **Voice v2 service**, whose id `sinch functions init` writes to `appsettings.json` as `VOICE_SERVICE_ID`. Inbound events are CloudEvents posted to the function root. `SinchVoiceController` routes each one to a virtual method, and you override only the ones you answer. Anything you do not override returns `CallFlow.None`, which answers `204`.
 
 | Event | Override | Fires when |
 |---|---|---|
-| `call.incoming` | `OnIncoming(Call call, CommandBuilder builder)` | An inbound call reaches a number on the service |
-| `call.answered` | `OnAnswered(Call call, CommandBuilder builder)` | An outbound call is answered |
-| `call.menu` | `OnMenu(Call call, MenuInput? menu, CommandBuilder builder)` | A menu collected input |
-| `call.webhook.<name>` | `OnWebhook(string name, Call call, CommandBuilder builder)` | A `Webhook` command fired |
-| `call.hangup`, `call.failed` | `OnCompleted(string eventName, Call call)` | The call ended, so no commands can be returned |
-| anything else | `OnOther(string eventName, Call call, CommandBuilder builder)` | Busy, AMD, recording and other events |
+| `call.incoming` | `OnIncoming` | An inbound call reaches a number on the service |
+| `call.answered` | `OnAnswered` | An outbound call is answered |
+| `call.menu` | `OnMenu` (gets `MenuInput? menu`) | A menu collected input |
+| `call.webhook.<name>` | `OnWebhook` (gets the name) | A `Webhook` command fired |
+| `call.hangup`, `call.failed` | `OnCompleted` (no builder) | The call ended, so no commands can be returned |
+| anything else | `OnOther` | Busy, AMD, recording and other events |
 
-Each has an `...Async` twin (`OnIncomingAsync` returns `Task<CallFlow>`) for handlers that await something first. `call` is the parsed call, with `CallId`, `FromNumber`, `ToNumber`, `Direction`, `CallResult` and more. Read menu input from `menu?.MenuName` and `menu?.Input`. A handler reaches the cache, storage and request headers through the controller's own `Context` and `Request` properties.
-
-*(Summary only. Confirm the event names and payload fields against the Voice API 2.0 documentation at https://developers.sinch.com/docs/voice-2.0 (see also the `sinch-voice-api-v2` skill) before implementing.)*
+Each has an `...Async` twin for handlers that await something first. See **[references/voice.md](references/voice.md)** for the `Call`/`MenuInput` fields and how `VoiceV2WebhookValidator` checks event signatures.
 
 ### The command builder
 
@@ -207,145 +176,24 @@ protected override CallFlow OnIncoming(Call call, CommandBuilder builder) =>
     builder.Answer().Say("Thanks for calling.").Hangup();
 ```
 
-- **Connecting the caller**: use `DialPhone`, `DialSip`, `DialStream`, `DialRelay` or `DialAgent`. Each one bridges the caller to the new party and hangs up both sides together when either leaves. None of them answers the call, so call `Answer()` first. `BridgeToOptions` sets `Timeout`, `MaxDuration`, `From` and `OnNoAnswer`. `OnNoAnswer` covers busy, rejected, timed-out and failed at once.
-- **Menus**: `AddOption(digits, flow)` takes literal DTMF (`0`-`9`, `*`, `#`), and `Match(pattern, flow)` takes a regular expression. `Menu(name, new MenuOptions { ... })` builds the same menu from an object. The menu runs the matching option inside the call, so `OnMenu` usually just logs.
-- **Other commands**: `Say`, `Play`, `Answer`, `Hangup`, `Pause`, `StopMessages`, `Amd`, `Webhook`, `StartRecording`, `StopRecording` and `GotoMenu`. The lower-level `Dial`, `BridgeCall` and `BridgeTo` are there for managing bridges yourself. See **[references/voice.md](references/voice.md)** for the live-leg rule, the handler/event table, non-obvious behaviours (AMD, `Say`+`Hangup` timing, the Voice Relay provider spelling), and an IVR/agent-handoff example. For the full `CommandBuilder` method set, use the XML docs shipped in the `Sinch.Functions.Runtime` NuGet package (IntelliSense), or the [C# runtime guide](https://developers.sinch.com/docs/functions/functions/runtimes/csharp.md) — this skill does not maintain a method catalogue.
+`DialPhone`, `DialSip`, `DialStream`, `DialRelay` and `DialAgent` bridge the caller to the new party and hang up both sides together; none of them answers the call, so call `Answer()` first. In a menu, `AddOption` takes literal DTMF and `Match` a regular expression. See **[references/voice.md](references/voice.md)** for `BridgeToOptions`, the other commands, and examples; for the full method set use the package's XML docs (IntelliSense) or the [C# runtime guide](https://developers.sinch.com/docs/functions/functions/runtimes/csharp.md).
 
-*(Summary only. Confirm the exact method set and argument shapes against the Voice API 2.0 API reference at https://developers.sinch.com/docs/voice-2.0 (see also the `sinch-voice-api-v2` skill) before implementing.)*
+*(Summary only. Confirm the event names, payload fields, exact method set and argument shapes against the Voice API 2.0 documentation at https://developers.sinch.com/docs/voice-2.0 (see also the `sinch-voice-api-v2` skill) before implementing.)*
 
 ### Placing calls with Context.Voice
 
-`Context.Voice` is `SinchFunctions.Voice.V2.Client`, authenticated with the project Access Key pair (`PROJECT_ID_API_KEY` / `PROJECT_ID_API_SECRET`). It places calls (`CallAsync`, plus `CallWithStreamAsync`/`CallWithRelayAsync` to bridge the callee to a WebSocket), transfers a live call (`TransferToPhoneAsync(callId, number)` and its SIP, stream, relay and agent siblings), and patches a call that is already up (`PatchAsync`).
-
-```csharp
-await Context.Voice.CallAsync("+15559876543", new DialOptions
-{
-    From = "+15551234567",
-    OnAnswer = new CommandBuilder().Say("Your appointment is confirmed.").Hangup()
-});
-```
-
-Placing a call is billable. Confirm with the user before running code that does it.
-
-**Escape hatch — `Context.Voice.RawAsync`.** For a call-create shape this client does not model, build a flow with `Context.Voice.Flows` and post it verbatim with `RawAsync(body)`; it covers only call creation (`POST /calls`), not other Voice API v2 endpoints, and it is already authenticated, so no auth boilerplate is needed.
-
-```csharp
-var flow = Context.Voice.Flows.Call("+15559876543", new DialOptions { From = "+15551234567" });
-await Context.Voice.RawAsync(flow.ToCallRequest());
-```
+`Context.Voice` places, transfers and patches calls (`CallAsync`, `TransferToPhoneAsync`, `PatchAsync`, `RawAsync`). Placing a call is billable. Confirm with the user before running code that does it. Examples: **[references/voice.md](references/voice.md)**.
 
 ### AI voice agents
 
-A realtime agent keeps the conversation inside your function: register it with `services.AddRealtimeAgent<T>(agent => agent.UseDeepgram())` (or `UseOpenAi`/`UseGrok`/`UseGemini`/`UseVoiceRelay`) in `Init.cs`, define it as a class extending `RealtimeAgent` with `[AgentTool]` methods, then call `agent.Connect(call, builder)` from `OnIncoming`. For an ElevenLabs agent reached over SIP instead, use `builder.Answer().DialAgent(AgentProvider.ElevenLabs, number)`. See the `realtime-*`/`voice-relay-agent` templates for a full worked example and the tool/transcript/API-key details.
+A realtime agent keeps the conversation inside your function: `services.AddRealtimeAgent<T>(agent => agent.UseDeepgram())` in `Init.cs`, a class extending `RealtimeAgent`, and `agent.Connect(call, builder)` in `OnIncoming`. For an ElevenLabs agent over SIP, `builder.Answer().DialAgent(AgentProvider.ElevenLabs, number)`. Providers, `[AgentTool]` and templates: **[references/voice.md](references/voice.md)**.
 
-### Webhook signatures
+### Auth and dependency injection
 
-v2 events are signed by the service. Each carries `Authorization: service <serviceId>:<signature>` and an `x-timestamp`, signed with the per-service secret over the raw body, the content type, the timestamp and the path. `VoiceV2WebhookValidator` verifies it once `VOICE_SERVICE_SECRET` holds the Base64 secret, under the `WebhookProtection` setting.
+- **`[Authorize]`** — requires Basic Auth on an action and fails closed. Voice and Conversation webhooks and `/health` always bypass it; files under `public/` are always anonymous. Credentials: `PROJECT_ID_API_KEY`/`PROJECT_ID_API_SECRET`, or `ADMIN_USER`/`ADMIN_PASSWORD` (confirm names against the canonical doc).
+- **`ISinchFunctionInit`** — register services and extra routes in `Init.cs`; no `Program.cs` needed.
 
-Deploys set `VOICE_SERVICE_SECRET` for each Voice v2 service. Locally it is unset, so a controller with protection on logs one warning per process and serves the webhook. Leave protection on; do not set it to `never`.
-
-### FunctionContext services — cache, storage, database
-
-Every controller has `Context.Cache`, `Context.Storage`, and `Context.Database` available for persistent state. Cache is key-value with TTL; Storage is file/blob (S3-backed in production); Database is SQLite with a connection string you use with `Microsoft.Data.Sqlite` or Dapper.
-
-```csharp
-// Cache — key-value with TTL (seconds)
-await Context.Cache.Set($"call:{data.CallId}:cli", data.Cli, 3600);
-var cli = await Context.Cache.Get<string>($"call:{data.CallId}:cli");
-
-// Storage — file/blob
-await Context.Storage.WriteAsync("reports/daily.json", JsonSerializer.Serialize(data));
-
-// Database — SQLite
-using var conn = new SqliteConnection(Context.Database.ConnectionString);
-```
-
-**Full service reference** — all methods, batch operations, stream I/O, Dapper examples: read [`references/context-services.md`](references/context-services.md).
-
-### Dependency injection (ISinchFunctionInit)
-
-Register custom services and middleware. No `Program.cs` needed.
-
-```csharp
-public class FunctionInit : ISinchFunctionInit
-{
-    public void ConfigureServices(IServiceCollection services, IConfiguration configuration)
-    {
-        services.AddScoped<ICustomerService, CustomerService>();
-        services.AddHttpClient<IMyApiClient, MyApiClient>();
-    }
-
-    public void ConfigureApp(SinchWebApplication app)
-    {
-        app.LandingPageEnabled = true;
-        app.MapGet("/custom", () => Results.Ok(new { status = "ok" }));
-    }
-}
-```
-
-### Conversation webhooks (brief)
-
-This covers the **functions-specific glue** — webhook routing and event helpers. For outbound message bodies (channels, templates, rich cards), see the **sinch-conversation-api** skill.
-
-Extend `SinchConversationController` and override only the events you care about. All handlers are optional and default to `Ok()`.
-
-```csharp
-using SinchFunctions.Utils;
-using Sinch.Conversation.Hooks;
-
-public class MyBot(FunctionContext context, IConfiguration configuration, ILogger<MyBot> logger)
-    : SinchConversationController(context, configuration, logger)
-{
-    public override async Task<IActionResult> MessageInbound(MessageInboundEvent callback)
-    {
-        var text = callback.GetText();
-        if (text == "hello")
-            await Context.Conversation!.Messages.Send(Reply(callback, "Hi there!"));
-        return Ok();
-    }
-}
-```
-
-**Full conversation reference** — all override methods, extension helpers (`GetText`, `GetMedia`, `GetChannel`, etc.), `ConversationMessage` static helpers, multi-channel dispatch patterns: read [`references/conversation.md`](references/conversation.md).
-
-### Custom controllers
-
-```csharp
-[Route("api")]
-public class MyController(FunctionContext context, IConfiguration configuration, ILogger<MyController> logger)
-    : SinchController(context, configuration, logger)
-{
-    [HttpGet("status")]
-    public IActionResult GetStatus() => Ok(new { status = "healthy" });
-}
-```
-
-### Protecting controllers with [Authorize]
-
-Use the standard ASP.NET `[Authorize]` attribute on any controller action to require Basic Auth. Voice and Conversation webhooks and `/health` **always bypass auth**. Webhooks are checked by signature validation, and `/health` serves platform liveness probes.
-
-```csharp
-using Microsoft.AspNetCore.Authorization;
-
-public class SecureController(FunctionContext context, IConfiguration configuration, ILogger<SecureController> logger)
-    : SinchController(context, configuration, logger)
-{
-    [Authorize]
-    [HttpPost("webhook")]
-    public IActionResult Webhook() => Ok(new { received = "data" }); // no [Authorize] on an action leaves it public
-}
-```
-
-Two credential pairs are accepted:
-
-- your project's API key and secret, injected automatically as `PROJECT_ID_API_KEY` and `PROJECT_ID_API_SECRET`
-- an `ADMIN_USER` variable with an `ADMIN_PASSWORD` secret, which you set yourself
-
-A browser gets a built-in sign-in page at `/login` instead of a Basic Auth prompt. `[Authorize]` fails closed: with no credentials configured, locally or deployed, nothing authenticates. To test a protected route locally, set `ADMIN_USER`/`ADMIN_PASSWORD` with `dotnet user-secrets`. Files under `public/` are always anonymous. *(Summary only — confirm exact variable names against the authoritative [Protect your function](https://developers.sinch.com/docs/functions/functions/guides/protect-your-function.md) guide before implementing.)* Test with curl:
-
-```bash
-curl -u $API_KEY:$API_SECRET https://your-function-url/webhook
-```
+Code, the `/login` page, local testing, and a curl test: **[references/http-endpoints-and-auth.md](references/http-endpoints-and-auth.md)**.
 
 ## Common Patterns
 
@@ -354,10 +202,9 @@ curl -u $API_KEY:$API_SECRET https://your-function-url/webhook
 - **Look something up before answering**: override `OnIncomingAsync`, await `Context.Cache`, `Context.Storage` or an HTTP call, then return the builder.
 - **Place an outbound call**: `Context.Voice.CallAsync(to, new DialOptions { From = ..., OnAnswer = new CommandBuilder()... })`.
 - **Transfer a live call**: `Context.Voice.TransferToPhoneAsync(callId, number)`.
-- **AI voice agent**: `services.AddRealtimeAgent<T>(a => a.UseDeepgram())` in `Init.cs`, a class extending `RealtimeAgent`, and `agent.Connect(call, builder)` in `OnIncoming`.
-- **Handle an inbound message**: a controller extending `SinchConversationController`, using the `SinchFunctions.Utils` helpers and `ConversationMessage`. See [references/conversation.md](references/conversation.md).
+- **Handle an inbound message**: a controller extending `SinchConversationController` that overrides `MessageInbound`, reads with `GetText`/`GetChannel` and answers with `Reply(callback, text)`. See [references/conversation.md](references/conversation.md).
 - **Custom HTTP endpoint**: a controller extending `SinchController` with standard `[Route]` / `[HttpGet]` attributes. Add `[Authorize]` to require Basic Auth.
-- **Persist state between calls**: `Context.Cache` for short-lived keys with TTL, and `Context.Database` for durable per-function SQLite via `Microsoft.Data.Sqlite` or Dapper. See [references/context-services.md](references/context-services.md).
+- **Persist state between calls**: `Context.Cache` for short-lived keys with TTL, `Context.Storage` for files/blobs, and `Context.Database` for durable per-function SQLite via `Microsoft.Data.Sqlite` or Dapper. See [references/context-services.md](references/context-services.md).
 
 ## Gotchas and Best Practices
 
@@ -376,8 +223,7 @@ curl -u $API_KEY:$API_SECRET https://your-function-url/webhook
 - **C# builds locally before deploy.** The CLI runs `dotnet build` and health-checks. Fix build errors locally first.
 - **Secrets management:** declare each secret in `appsettings.json` with an empty string (`"KEY": ""`). The user sets the value with `dotnet user-secrets set KEY VALUE` or `sinch secrets add KEY VALUE` in their own terminal, and `sinch functions deploy` reads user-secrets first. A deploy drops any name missing from `appsettings.json`, and C# skips an unresolved empty secret silently. See the Secrets management section of the `sinch-functions` skill.
 - **25 MB package limit.** Watch NuGet package sizes. Trimming is not currently supported.
-- **`SinchConversationController` methods are optional.** Override only the events you need. All default to returning HTTP 200.
-- **`MessageInbound` signature:** override as `public override async Task<IActionResult> MessageInbound(MessageInboundEvent callback)`. The parameter type is `MessageInboundEvent`, not the raw JSON body.
+- **`SinchConversationController` overrides are optional** (all default to HTTP 200) and take typed events: `MessageInbound(MessageInboundEvent callback)`, not the raw JSON body. See [references/conversation.md](references/conversation.md).
 
 ## Security
 
@@ -391,25 +237,20 @@ curl -u $API_KEY:$API_SECRET https://your-function-url/webhook
 Sinch Functions has no OpenAPI spec; the `.md` developer docs below are the authoritative source. There is no Functions-on-v2 page yet, so for the v2 contract use the `sinch-voice-api-v2` skill and the Voice API 2.0 documentation at https://developers.sinch.com/docs/voice-2.0.
 
 - [LLMs.txt (full docs index)](https://developers.sinch.com/llms.txt)
+- Context, handler, endpoint and auth docs: linked from [references/function-context.md](references/function-context.md) and [references/http-endpoints-and-auth.md](references/http-endpoints-and-auth.md).
 
 **Runtime:**
 - [C# runtime guide](https://developers.sinch.com/docs/functions/functions/runtimes/csharp.md)
-- [Function context reference](https://developers.sinch.com/docs/functions/reference/function-context.md)
 - [SVAML cheat sheet](https://developers.sinch.com/docs/functions/reference/svaml-cheatsheet.md)
 
 **Concepts:**
-- [Handlers (controller routing)](https://developers.sinch.com/docs/functions/functions/concepts/handlers.md)
-- [Context object](https://developers.sinch.com/docs/functions/functions/concepts/context-object.md)
 - [Configuration & secrets](https://developers.sinch.com/docs/functions/functions/concepts/configuration-secrets.md)
 
 **Guides:**
 - [Build an IVR](https://developers.sinch.com/docs/functions/functions/guides/build-an-ivr.md)
 - [Build an SMS responder](https://developers.sinch.com/docs/functions/functions/guides/build-an-sms-responder.md)
 - [Build an AI voice agent (ElevenLabs)](https://developers.sinch.com/docs/functions/functions/guides/build-an-ai-voice-agent.md)
-- [Add a custom HTTP endpoint](https://developers.sinch.com/docs/functions/functions/guides/add-a-custom-endpoint.md)
-- [Protect your function (Basic Auth)](https://developers.sinch.com/docs/functions/functions/guides/protect-your-function.md)
 - [Integrate the Operations API (monitoring)](https://developers.sinch.com/docs/functions/functions/guides/integrate-operations-api.md)
 
 **Reference:**
 - [Platform limits](https://developers.sinch.com/docs/functions/reference/limits.md)
-- [SDK environment variables](https://developers.sinch.com/docs/functions/reference/sdk-env-vars.md)

@@ -3,7 +3,7 @@ name: sinch-imported-numbers-hosting-orders
 description: Import, host, qualify, and text-enable phone numbers for Sinch SMS using the Imported Numbers and Hosting Orders API. Use when importing non-Sinch numbers as DCA, creating hosting orders, qualifying numbers for text-enablement, managing LOA workflows, or checking hosting order status.
 metadata:
   author: Sinch
-  version: 1.3.0
+  version: 1.4.0
   category: Numbers
   tags: imported-numbers, hosting-orders, text-enablement, dca, loa
   uses:
@@ -18,13 +18,13 @@ The Imported Numbers and Hosting Orders API imports non-Sinch phone numbers for 
 
 ## Agent Instructions
 
-> **Policy gate `sinch-shared-policy@7` (`sha256:587240ed6627`):** The policy digest below is binding as written. Before implementation or live execution, read [the full shared Sinch policy](references/shared-policy.md) once per conversation — skip it if this exact ID/version/fingerprint is already loaded; read it if the version is newer or the fingerprint differs. This skill's canonical operation routes live in its Agent Instructions and Links sections.
+> **Policy gate `sinch-shared-policy@8` (`sha256:2a3fbec3a18a`):** The policy digest below is binding as written. Before implementation or live execution, read [the full shared Sinch policy](references/shared-policy.md) once per conversation — skip it if this exact ID/version/fingerprint is already loaded; read it if the version is newer or the fingerprint differs. This skill's canonical operation routes live in its Agent Instructions and Links sections.
 
 <!-- sinch-policy-digest: start (generated; edit docs/SINCH_SHARED_POLICY.md and run scripts/sync_sinch_skill_references.py) -->
 **Sinch policy digest (binding):**
 
 1. Load the shared policy once per conversation; skip duplicate copies bearing the same ID/version/fingerprint.
-2. Infer product, language, region, and environment from the request and workspace; ask one combined question only for true blockers. Prefer the official Sinch SDK unless the request or workspace decides otherwise or no official SDK covers the language or operation.
+2. Infer product, language, region, and environment from the request and workspace; ask one combined question only for true blockers. Prefer the official Sinch SDK unless the request or workspace decides otherwise or no official SDK covers the language. For a project-authenticated API that the SDK does not implement, use the SDK's low-level HTTP client when it has one (Node.js 1.9.0+, Python 2.5.0+, Java 2.5.0+; not .NET) instead of a separate HTTP stack.
 3. Code-generation approval is not execution approval. Classify every operation (read-only / reversible / billable / destructive) and obtain explicit approval before billable or destructive calls.
 4. Tier B facts — endpoint paths, methods, field names, enums, limits, webhook payloads, signature algorithms, SDK signatures — require fetching the exact canonical document in the current session before use.
 5. Bundled scripts, references, and examples are Tier C: illustrations, never schema authority. Never promote example values to production defaults.
@@ -41,7 +41,7 @@ Before generating code, gather from the user (skip any item already specified in
 1. **Goal** — import a number (single or bulk), qualify numbers for text-enablement, text-enable qualified numbers, or check status of an existing order?
 2. **LOA type** (if text-enabling) — direct Sinch customer, reseller, or blanket LOA?
 3. **Number type** (if text-enabling) — Standard or Toll-Free?
-4. **Language** — any language, or curl. This API is REST-only; there is no SDK wrapper.
+4. **Language** — any language, or curl. No SDK implements this API. It uses project-level auth, so in Node.js, Python and Java call it through the SDK's low-level HTTP client (Node.js `sinch.http` 1.9.0+, Python `sinch_client.http` 2.5.0+, Java `SinchClient.http()` 2.5.0+; see `sinch-sdks`) rather than a separate HTTP library; in .NET (no such client) and other languages use direct HTTP.
 
 Refer to the API reference linked in Links for request/response schemas.
 

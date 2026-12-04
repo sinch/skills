@@ -3,7 +3,7 @@ name: sinch-voice-api-v2
 description: Build programmable calling with the Sinch Voice API v2 (public preview), the default Sinch voice API for all new projects. Use for any new voice build, including creating outbound calls, handling Voice v2 webhooks, writing SVAML v2 call flows, IVR menus, bridging call legs, call recording, batch calling, connecting Voice Relay or raw audio streams to AI voice agents, and migrating Voice v1 call control to v2. Not for existing Voice API v1 code (callouts, ICE/ACE/PIE callbacks), or for new projects that strictly require a GA API, In-App voice, or conferencing; use sinch-voice-api for those. Not for the In-App Calling SDKs or Elastic SIP Trunking.
 metadata:
   author: Sinch
-  version: 0.4.0
+  version: 0.5.0
   category: Voice
   tags: voice, voice-v2, calls, svaml, ivr, bridge, recording, batch, voice-relay, voice-stream, webhooks
   uses:
@@ -35,13 +35,13 @@ Existing code that already calls `/calling/v1`, uses ICE/ACE/PIE callbacks, or a
 
 ## Agent Instructions
 
-> **Policy gate `sinch-shared-policy@7` (`sha256:587240ed6627`):** The policy digest below is binding as written. Before implementation or live execution, read [the full shared Sinch policy](references/shared-policy.md) once per conversation — skip it if this exact ID/version/fingerprint is already loaded; read it if the version is newer or the fingerprint differs. This skill's canonical operation routes live in its Agent Instructions and Links sections.
+> **Policy gate `sinch-shared-policy@8` (`sha256:2a3fbec3a18a`):** The policy digest below is binding as written. Before implementation or live execution, read [the full shared Sinch policy](references/shared-policy.md) once per conversation — skip it if this exact ID/version/fingerprint is already loaded; read it if the version is newer or the fingerprint differs. This skill's canonical operation routes live in its Agent Instructions and Links sections.
 
 <!-- sinch-policy-digest: start (generated; edit docs/SINCH_SHARED_POLICY.md and run scripts/sync_sinch_skill_references.py) -->
 **Sinch policy digest (binding):**
 
 1. Load the shared policy once per conversation; skip duplicate copies bearing the same ID/version/fingerprint.
-2. Infer product, language, region, and environment from the request and workspace; ask one combined question only for true blockers. Prefer the official Sinch SDK unless the request or workspace decides otherwise or no official SDK covers the language or operation.
+2. Infer product, language, region, and environment from the request and workspace; ask one combined question only for true blockers. Prefer the official Sinch SDK unless the request or workspace decides otherwise or no official SDK covers the language. For a project-authenticated API that the SDK does not implement, use the SDK's low-level HTTP client when it has one (Node.js 1.9.0+, Python 2.5.0+, Java 2.5.0+; not .NET) instead of a separate HTTP stack.
 3. Code-generation approval is not execution approval. Classify every operation (read-only / reversible / billable / destructive) and obtain explicit approval before billable or destructive calls.
 4. Tier B facts — endpoint paths, methods, field names, enums, limits, webhook payloads, signature algorithms, SDK signatures — require fetching the exact canonical document in the current session before use.
 5. Bundled scripts, references, and examples are Tier C: illustrations, never schema authority. Never promote example values to production defaults.
@@ -53,7 +53,7 @@ Existing code that already calls `/calling/v1`, uses ICE/ACE/PIE callbacks, or a
 11. Do the work yourself when a Sinch API, SDK, or CLI command can do it. Before telling the user to do a step in the dashboard, check the canonical docs and the CLI for a way to automate it; for one-off setup that the code under construction does not depend on, the CLI is enough when it is installed and logged in; hand a step to the user only when no API or CLI covers it, it needs their identity, a secret only they can see, or their legal acceptance, or they asked to do it themselves.
 <!-- sinch-policy-digest: end -->
 
-**Pick the API version first.** For a new voice project, default to v2 without asking. Do not ask "v1 or v2?" unless the request or workspace mentions a GA requirement, In-App voice, conferencing, or existing v1 code. If it does, apply the rules in Choosing between v1 and v2 and, where v1 is required, switch to the `sinch-voice-api` skill. When you choose v2, tell the user in one line that v2 is in public preview.
+**Pick the API version first.** For a new voice project, default to v2. Do not ask "v1 or v2?" unless the request or workspace mentions a GA requirement, In-App voice, conferencing, or existing v1 code. If it does, apply the rules in Choosing between v1 and v2 and, where v1 is required, switch to the `sinch-voice-api` skill. When you choose v2, tell the user in one line that v2 is in public preview.
 
 Before generating code, gather from the user (skip any item already specified in the prompt or context):
 
@@ -222,7 +222,7 @@ Patch the call by call ID, or by session ID and call name, with additional SVAML
 
 | Symptom | Check |
 |---------|-------|
-| `401 Unauthorized` | Refresh the OAuth2 access token and verify the access key belongs to the project in the URL. |
+| `401 Unauthorized` | Request a new OAuth2 bearer token and verify the access key belongs to the project in the URL. |
 | `404 Not Found` | Verify project, service, session, and call IDs and confirm the selected regional host. |
 | Duplicate outbound legs | Retry with the same supported idempotency key rather than issuing a new logical request. |
 | No service webhook | Check whether the command declares its own `events` handler and verify the service uses webhook, not static, behavior. |

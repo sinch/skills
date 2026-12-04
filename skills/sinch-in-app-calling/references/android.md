@@ -60,7 +60,6 @@ Add the following to your `AndroidManifest.xml`:
 
 **Runtime permissions (Android 6.0+):**
 `RECORD_AUDIO` and `CAMERA` are dangerous permissions. You must request them at runtime before placing or answering a call.
-<!-- Claude: remind the user to request RECORD_AUDIO before any call and CAMERA before video calls -->
 Ask the user whether they have implemented the runtime permission request. If not, guide them through the standard `ActivityCompat.requestPermissions` flow for `RECORD_AUDIO` (required for all calls) and `CAMERA` (required for video calls).
 
 ```kotlin
@@ -124,12 +123,10 @@ sinchClient.start()
 ### Authentication & authorization
 When `SinchClient` starts with a given user ID, you must provide an authorization token (JWT) to register with Sinch.
 Implement `SinchClientListener.onCredentialsRequired()` and supply a JWT signed with the Application Secret.
-<!-- Claude: read https://developers.sinch.com/docs/in-app-calling/android/application-authentication.md for additional auth details if needed -->
 Read https://developers.sinch.com/docs/in-app-calling/android/application-authentication.md
 
 For production applications it is recommended to generate and sign the JWT token on the backend server, then send it over a secure channel to the application and Sinch client running on the device. 
 For development or test purposes it is fine to have it embedded.
-<!-- Claude: Ask the user whether it can be embedded! -->
 Ask the user whether it can be embedded.
 If it can be embedded:
 A sample code for jwt generation is provided at `assets/jwt-helper-android` folder. Read and adapt it.

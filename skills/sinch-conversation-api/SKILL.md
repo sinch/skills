@@ -3,7 +3,7 @@ name: sinch-conversation-api
 description: "Sends and receives omnichannel messages via the Sinch Conversation API across SMS, MMS, RCS, WhatsApp, Viber, Facebook Messenger, Instagram, Telegram, KakaoTalk, LINE, and WeChat. Covers the API layer: apps, contacts, conversations, processing modes, message types, webhooks and callbacks, templates, batch sending, channel fallback, and transcoding. Use when building or modifying a Sinch messaging integration, handling inbound messages or delivery receipts via webhooks, sending multi-channel or batch messages, or managing Conversation API apps, contacts, and webhooks. Also covers the optional per-app add-ons: Consent Management (opt-in/opt-out keywords, consent lists, Primary/Secondary modes) and Smart Conversations (sentiment, NLU intents, image comprehension, PII masking, offensive content analysis, speech-to-text, and inbound message redaction). For channel-specific guidance, use the sinch-sms, sinch-mms, sinch-rcs, or sinch-whatsapp skills."
 metadata:
   author: Sinch
-  version: 2.2.0
+  version: 2.3.0
   category: Messaging
   tags: conversation, messaging, sms, whatsapp, rcs, mms, viber, facebook-messenger, instagram, telegram, kakaotalk, line, wechat, webhooks, callbacks, inbound, templates
   uses:
@@ -19,13 +19,13 @@ One unified API to send and receive messages across SMS, WhatsApp, RCS, MMS, Vib
 
 ## Agent Instructions
 
-> **Policy gate `sinch-shared-policy@7` (`sha256:587240ed6627`):** The policy digest below is binding as written. Before implementation or live execution, read [the full shared Sinch policy](references/shared-policy.md) once per conversation — skip it if this exact ID/version/fingerprint is already loaded; read it if the version is newer or the fingerprint differs. This skill's canonical operation routes live in its Agent Instructions and Links sections.
+> **Policy gate `sinch-shared-policy@8` (`sha256:2a3fbec3a18a`):** The policy digest below is binding as written. Before implementation or live execution, read [the full shared Sinch policy](references/shared-policy.md) once per conversation — skip it if this exact ID/version/fingerprint is already loaded; read it if the version is newer or the fingerprint differs. This skill's canonical operation routes live in its Agent Instructions and Links sections.
 
 <!-- sinch-policy-digest: start (generated; edit docs/SINCH_SHARED_POLICY.md and run scripts/sync_sinch_skill_references.py) -->
 **Sinch policy digest (binding):**
 
 1. Load the shared policy once per conversation; skip duplicate copies bearing the same ID/version/fingerprint.
-2. Infer product, language, region, and environment from the request and workspace; ask one combined question only for true blockers. Prefer the official Sinch SDK unless the request or workspace decides otherwise or no official SDK covers the language or operation.
+2. Infer product, language, region, and environment from the request and workspace; ask one combined question only for true blockers. Prefer the official Sinch SDK unless the request or workspace decides otherwise or no official SDK covers the language. For a project-authenticated API that the SDK does not implement, use the SDK's low-level HTTP client when it has one (Node.js 1.9.0+, Python 2.5.0+, Java 2.5.0+; not .NET) instead of a separate HTTP stack.
 3. Code-generation approval is not execution approval. Classify every operation (read-only / reversible / billable / destructive) and obtain explicit approval before billable or destructive calls.
 4. Tier B facts — endpoint paths, methods, field names, enums, limits, webhook payloads, signature algorithms, SDK signatures — require fetching the exact canonical document in the current session before use.
 5. Bundled scripts, references, and examples are Tier C: illustrations, never schema authority. Never promote example values to production defaults.
@@ -136,11 +136,7 @@ curl -X POST \
   }'
 ```
 
-Ensure the `Content-Type` header is explicitly set to `application/json` when making API calls.
-
-Verify that the base URL matches the region of your Sinch Conversation API application before making requests.
-
-Using the incorrect base URL will result in `404` errors. Set the region explicitly in your environment variable.
+Set `Content-Type: application/json`, and set the region explicitly: a base URL that does not match the app's region returns `404`.
 
 ## Key Concepts
 
@@ -157,39 +153,30 @@ Using the incorrect base URL will result in `404` errors. Set the region explici
 - **Templates** — Pre-defined messages with parameter substitution. Managed at `{region}.template.api.sinch.com` (V2 only — V1 no longer accessible). See [references/templates.md](references/templates.md).
 - **Batch sending** — Up to 1000 recipients with `${parameter}` substitution. Base URL: `{region}.conversationbatch.api.sinch.com`. See [references/batch.md](references/batch.md).
 - **Supported channels** — `SMS`, `WHATSAPP`, `RCS`, `MMS`, `VIBERBM`, `MESSENGER`, `INSTAGRAM`, `TELEGRAM`, `KAKAOTALK`, `LINE`, `WECHAT`. Channel-specific skills (load only for channels in use): `sinch-sms`, `sinch-whatsapp`, `sinch-rcs`, `sinch-mms`. For other channels see [Channel Support](https://developers.sinch.com/docs/conversation/channel-support.md).
-- **Consent Management** — Optional, per-app add-on that detects opt-in/opt-out keywords in inbound messages (exact match, case-insensitive; defaults in English, Spanish and Portuguese, e.g. `STOP`/`START`) and records them in the `OPT_OUT_ALL`, `OPT_OUT_MARKETING` and `OPT_OUT_NOTIFICATION` lists. Set `message_content_type` (`CONTENT_MARKETING` / `CONTENT_NOTIFICATION`) on sends so the right list applies. Two modes: `PRIMARY` (Sinch blocks MT messages to opted-out recipients) and `SECONDARY` (no blocking; your app acts on the `OPT_IN`/`OPT_OUT` callbacks). Enabled via the Provisioning API (`convApp.consentManagerSettings.mode`) — there is no Conversation API endpoint for it, and no API for customizing keywords or auto-replies. See [references/consent-management.md](references/consent-management.md) and [Consent Management](https://developers.sinch.com/docs/conversation/consent-management.md).
-- **Smart Conversations** — Optional, per-app ML add-on that analyzes inbound messages: sentiment, NLU intents, image comprehension (OCR and document classification), PII masking, offensive content analysis, and speech-to-text. Results arrive on the `SMART_CONVERSATION` webhook; `MESSAGE_INBOUND_SMART_CONVERSATION_REDACTION` can replace `MESSAGE_INBOUND` to deliver PII-masked or offensive-content-masked messages. Enabled with `smart_conversation.enabled: true` on the app (Update app `PATCH`), which is the only Smart Conversations field that endpoint exposes. See [references/smart-conversations.md](references/smart-conversations.md) and [Smart Conversations](https://developers.sinch.com/docs/smart-conversations/overview.md).
+- **Consent Management** — Optional, per-app add-on that detects opt-in/opt-out keywords (e.g. `STOP`/`START`) and records them in consent lists. Set `message_content_type` (`CONTENT_MARKETING` / `CONTENT_NOTIFICATION`) on sends. `PRIMARY` mode blocks MT messages to opted-out recipients; `SECONDARY` leaves enforcement to your app via `OPT_IN`/`OPT_OUT` callbacks. Enabled via the Provisioning API, not the Conversation API. See [references/consent-management.md](references/consent-management.md).
+- **Smart Conversations** — Optional, per-app ML add-on that analyzes inbound messages (sentiment, NLU, image comprehension, PII masking, offensive content, speech-to-text). Results arrive on the `SMART_CONVERSATION` webhook; `MESSAGE_INBOUND_SMART_CONVERSATION_REDACTION` can replace `MESSAGE_INBOUND`. Enabled with `smart_conversation.enabled: true` on the app. See [references/smart-conversations.md](references/smart-conversations.md).
 
 ## Common Patterns
 
-- **Channel fallback** — When a message fails on one channel, Sinch retries on the next in priority order. Add a `channel_priority_order` array and list all channel identities in `recipient`. If `channel_priority_order` is omitted, the order of `channel_identities` is used; set it explicitly when addressing by `contact_id`. Every channel in `channel_priority_order` and every identity in `channel_identities` must be configured on the app. Otherwise `messages:send` returns `200` and the message then fails in the `MESSAGE_DELIVERY` callback with `CHANNEL_CONFIGURATION_MISSING`, even if the primary channel was available. `channel_properties` such as `SMS_SENDER` are safe to include on their own. See [Messages API Reference](https://developers.sinch.com/docs/conversation/api-reference/conversation/messages.md) and `sinch-rcs` Gotcha 2 for the RCS→SMS case.
-- **Recipient by channel identity** — You may use `"recipient": {"identified_by": {"channel_identities": [{"channel": "{CHANNEL}","identity": "{IDENTITY}"}]}}` when identifying a contact in the default `DISPATCH` mode. `DISPATCH` mode does not create Conversation API contact IDs in some cases, so using the channel-specific identity (for example, a phone number in the case of the `SMS` channel) allows you to specify recipients without a contact ID.
-- **Recipient by contact ID** — You may use `{ "recipient": { "contact_id": "CONTACT_ID" } }` instead of `identified_by` when the contact already exists.
-- **Rich messages** — Use `card_message` for a single image+text+buttons, `carousel_message` for a swipeable series of cards, `choice_message` for clickable choices, and `list_message` for a structured list of choices/products. All are transcoded to text on channels that don't support them. See [Message Types](https://developers.sinch.com/docs/conversation/message-types.md).
-- **WhatsApp templates** — Required outside the 24h service window. Use `template_message` with an approved WhatsApp template. Covered in `sinch-whatsapp` — load only when working with WhatsApp.
-- **Webhooks** — Register via `POST /v1/projects/{project_id}/webhooks` with `app_id`, `target`, `target_type: "HTTP"`, and `triggers` in the body. The create endpoint is project-scoped, not app-scoped: `GET /v1/projects/{project_id}/apps/{app_id}/webhooks` is list-only, and a `POST` to it returns `501 UNIMPLEMENTED`. Get, update, and delete use `/v1/projects/{project_id}/webhooks/{webhook_id}`. Each webhook target URL must be unique per app — attempting to register a duplicate target returns `400 INVALID_ARGUMENT`. Set a `secret` so callbacks are HMAC-signed (see Security). See [Webhooks API Reference](https://developers.sinch.com/docs/conversation/api-reference/conversation/webhooks.md).
-- **Transcode** — `POST /v1/projects/{project_id}/messages:transcode` to preview how a message renders on a specific channel without actually sending it. Useful for testing rich messages.
-- **List messages** — `GET /v1/projects/{project_id}/messages` (filter by `messages_source`).
-- **Send events** — `POST /v1/projects/{project_id}/events:send` for typing indicators and composing events.
-- **Capability lookup** — `POST /v1/projects/{project_id}/capability:query` (async; result via `CAPABILITY` webhook).
-- **Manage contacts** — See [Contact API Reference](https://developers.sinch.com/docs/conversation/api-reference/conversation/contact.md). Includes merge, getChannelProfile, identityConflicts.
-- **Manage conversations** — See [Conversation API Reference](https://developers.sinch.com/docs/conversation/api-reference/conversation/conversation.md). Includes recent, stop, inject-message/event.
+Full detail, plus transcode, events, capability lookup, list messages, contacts and conversations: [references/messaging-patterns.md](references/messaging-patterns.md).
+
+- **Channel fallback** — Add `channel_priority_order` and list all channel identities in `recipient`. Every listed channel must be configured on the app, or the send returns `200` and then fails with `CHANNEL_CONFIGURATION_MISSING` in `MESSAGE_DELIVERY`. Each attempted channel may be billed.
+- **Recipient** — Use `identified_by.channel_identities` in the default `DISPATCH` mode (no contact ID needed), or `contact_id` when the contact already exists.
+- **Rich messages** — `card_message`, `carousel_message`, `choice_message`, `list_message`; transcoded to text on channels that don't support them, so test across target channels. See [Message Types](https://developers.sinch.com/docs/conversation/message-types.md).
+- **WhatsApp templates** — Required outside the 24h service window. Covered in `sinch-whatsapp` — load only when working with WhatsApp.
+- **Webhooks** — Create with `POST /v1/projects/{project_id}/webhooks` (project-scoped, `app_id` in the body); the app-scoped path is list-only and a `POST` to it returns `501` (fix the route, do not retry). Set a `secret` so callbacks are HMAC-signed (see Security).
 
 ## Gotchas and Best Practices
 
+Error codes, rate limits, delivery and webhook troubleshooting, `channel_properties` detail: [references/troubleshooting.md](references/troubleshooting.md).
+
 - Use OAuth2 in production. Cache tokens (expire in ~1 hour). Never use Basic Auth in production.
 - **Missing `Content-Type` header:** Always set `Content-Type: application/json` on all requests. Omitting it will cause API errors — the server expects JSON-formatted data.
-- Rich messages transcoded to text on unsupported channels — test across target channels.
 - Implement idempotent webhook handlers — Sinch retries with exponential backoff.
-- Load credentials from environment variables. Never hardcode.
 - **`SINCH_APP_ID` is not `SINCH_PROJECT_ID`:** `SINCH_APP_ID` is the Conversation API App ID. List the project's apps through the API to find it, or create one if none exists; the dashboard at https://dashboard.sinch.com/convapi/apps shows the same apps. `SINCH_PROJECT_ID` is the project/account identifier from the dashboard. Using the project ID where the app ID is required will cause `404` or `400` errors.
 - **Region mismatch causes `404`:** All Conversation API URLs are region-specific (`{region}.conversation.api.sinch.com`). If you get a `404`, verify the app's region in the Sinch dashboard and ensure the base URL or SDK region config matches. See `sinch-sdks` for SDK-specific region setup.
-- Error codes: `400` malformed or duplicate resource (e.g., webhook with same target already exists), `401` bad credentials, `403` no access/billing limit, `404` not found/region mismatch, `429` rate limit, `500/503` retry with backoff. `501 UNIMPLEMENTED` means no such method exists on that path (typically a `POST` to the app-scoped webhooks list path) — fix the route, do not retry.
-- **Messages not delivered:** Verify app region matches base URL region (mismatches cause `404`). Check delivery status via webhook or `GET /messages/{message_id}`. Channel fallback: `SWITCHING_CHANNEL` status means fallback occurred — each attempted channel may incur charges. For channel-specific delivery rules (WhatsApp 24h window, RCS device support, MMS size limits), see the channel skills.
-- **Webhook create returns `501`:** You posted to `/apps/{app_id}/webhooks`, which only supports `GET`. Create is `POST /v1/projects/{project_id}/webhooks` with `app_id` in the body.
-- **Webhook not receiving callbacks:** Verify `target_type` is `HTTP`, target URL must be publicly reachable and return `2xx`, check triggers are correct — max 5 webhooks per app.
-- **`channel_properties` keys are not in the OpenAPI spec.** In `conversation.yaml`, `channel_properties` is a free-form `object` (`additionalProperties: {type: string}`) whose description references an enum `ChannelPropertyKeys` that is **never defined**; no literal key (e.g. `SMS_SENDER`, `RCS_WEBVIEW_MODE`) appears in the spec. Get valid keys from the first-party channel-properties docs — the umbrella [Channel Properties](https://developers.sinch.com/docs/conversation/channel-support/properties.md) doc and per-channel pages ([SMS](https://developers.sinch.com/docs/conversation/channel-support/sms/properties.md), [RCS](https://developers.sinch.com/docs/conversation/channel-support/rcs/properties.md), etc.) — not the spec. `SMS_SENDER` (used in the First API Call above and for RCS→SMS fallback) is verified against the SMS Channel Properties doc. See `sinch-rcs` for the RCS-specific keys.
-- **Rate limits (429):** 800 requests/second per project across most endpoints. 500,000-message ingress queue per app, drained at 20 msg/sec by default. Channel-specific limits also apply — see the channel skills.
+- **`channel_properties` keys are not in the OpenAPI spec** — get them from the channel-properties docs (see Required Document Routes).
+- **Rate limits (429):** 800 requests/second per project; channel-specific limits also apply.
 
 ## Security
 
@@ -205,7 +192,6 @@ Using the incorrect base URL will result in `404` errors. Set the region explici
 
 ## Links
 
-- [Bundled webhook trigger references](references/webhooks/triggers/)
 - Channel skills: `sinch-sms`, `sinch-mms`, `sinch-rcs`, `sinch-whatsapp`
 - `Authentication setup`
 - [Getting Started Guide](https://developers.sinch.com/docs/conversation/getting-started.md)
@@ -222,5 +208,4 @@ Using the incorrect base URL will result in `404` errors. Set the region explici
 - [Java SDK Reference](https://developers.sinch.com/docs/conversation/sdk/java/syntax-reference.md)
 - [.NET SDK Reference](https://developers.sinch.com/docs/conversation/sdk/dotnet/syntax-reference.md)
 - [LLMs.txt (full docs index)](https://developers.sinch.com/llms.txt) — **ROUTE RESOLVER.** When a docs URL is not written in this skill, or a fetch 404s, fetch this index and locate the exact path. Never pattern-guess a docs URL.
-- [references/consent-management.md](references/consent-management.md) — opt-in/opt-out keywords, consent lists, Primary/Secondary modes
-- [references/smart-conversations.md](references/smart-conversations.md) — ML analysis and redaction of inbound messages
+- Bundled references: [messaging-patterns](references/messaging-patterns.md), [troubleshooting](references/troubleshooting.md), [webhook triggers](references/webhooks/triggers/), [batch](references/batch.md), [templates](references/templates.md), [consent-management](references/consent-management.md), [smart-conversations](references/smart-conversations.md)

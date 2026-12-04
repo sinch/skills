@@ -3,7 +3,7 @@ name: sinch-functions-node
 description: "Write Node.js/TypeScript Sinch Functions with `@sinch/functions-runtime`. Use when writing or editing `function.ts`: answering and controlling calls with Voice API v2, IVR menus, placing or bridging calls, SMS/WhatsApp/RCS webhooks, custom HTTP endpoints, cache/storage/database, auth and `setup()` hooks. Run and deploy with the sinch-cli skill."
 metadata:
   author: Sinch
-  version: 1.3.0
+  version: 1.4.0
   category: Functions
   tags: functions, nodejs, typescript, serverless, voice, svaml, ivr, conversation-webhooks, runtime
   uses:
@@ -20,8 +20,6 @@ metadata:
 
 ## Overview
 
-Sinch Functions is in beta: free during the beta period, and the API may change before general availability.
-
 Package: `@sinch/functions-runtime` (npm). Write TypeScript/JavaScript functions that answer phone calls, handle conversation webhooks, and serve custom HTTP endpoints.
 
 Voice API v2 is what `context.voice` is and what a new function is written against. The unversioned name always means the current API: `context.voice` is v2. The v2 sections below lead this skill because developers.sinch.com does not yet have a Functions-on-v2 page. Existing Voice v1 functions keep running unchanged; see [Voice v1 callbacks](https://developers.sinch.com/docs/functions/functions/concepts/voice-callbacks.md).
@@ -35,13 +33,13 @@ Voice API v2 is what `context.voice` is and what a new function is written again
 
 ## Agent Instructions
 
-> **Policy gate `sinch-shared-policy@7` (`sha256:587240ed6627`):** The policy digest below is binding as written. Before implementation or live execution, read [the full shared Sinch policy](references/shared-policy.md) once per conversation — skip it if this exact ID/version/fingerprint is already loaded; read it if the version is newer or the fingerprint differs. This skill's canonical operation routes live in its Agent Instructions and Links sections.
+> **Policy gate `sinch-shared-policy@8` (`sha256:2a3fbec3a18a`):** The policy digest below is binding as written. Before implementation or live execution, read [the full shared Sinch policy](references/shared-policy.md) once per conversation — skip it if this exact ID/version/fingerprint is already loaded; read it if the version is newer or the fingerprint differs. This skill's canonical operation routes live in its Agent Instructions and Links sections.
 
 <!-- sinch-policy-digest: start (generated; edit docs/SINCH_SHARED_POLICY.md and run scripts/sync_sinch_skill_references.py) -->
 **Sinch policy digest (binding):**
 
 1. Load the shared policy once per conversation; skip duplicate copies bearing the same ID/version/fingerprint.
-2. Infer product, language, region, and environment from the request and workspace; ask one combined question only for true blockers. Prefer the official Sinch SDK unless the request or workspace decides otherwise or no official SDK covers the language or operation.
+2. Infer product, language, region, and environment from the request and workspace; ask one combined question only for true blockers. Prefer the official Sinch SDK unless the request or workspace decides otherwise or no official SDK covers the language. For a project-authenticated API that the SDK does not implement, use the SDK's low-level HTTP client when it has one (Node.js 1.9.0+, Python 2.5.0+, Java 2.5.0+; not .NET) instead of a separate HTTP stack.
 3. Code-generation approval is not execution approval. Classify every operation (read-only / reversible / billable / destructive) and obtain explicit approval before billable or destructive calls.
 4. Tier B facts — endpoint paths, methods, field names, enums, limits, webhook payloads, signature algorithms, SDK signatures — require fetching the exact canonical document in the current session before use.
 5. Bundled scripts, references, and examples are Tier C: illustrations, never schema authority. Never promote example values to production defaults.
@@ -106,9 +104,12 @@ my-function/
 ├── tsconfig.json      ← shared config, don't change module settings
 ├── sinch.json         ← project manifest
 ├── .env               ← local dev secrets (gitignored)
-├── assets/            ← private files, read with context.assets()
+├── assets/            ← files your code reads (context.assets()); never served
+├── protected/         ← static files, served at / only after login (Basic Auth or session)
 └── public/            ← static files, served at /
 ```
+
+No other folder is deployed: only `dist/`, `node_modules/`, `package.json`, `assets/`, `public/` and `protected/` ship, so `sinch functions deploy` warns about others.
 
 All source files live at the project root — the runtime expects them flat. Split logic into `harness.ts`, `db.ts`, etc., and import from `function.ts`.
 
@@ -127,59 +128,23 @@ export const voiceWebhook = onCall({
 
 ## Key Concepts
 
+### Reference files
+
+| Open | When you need |
+|---|---|
+| [voice.md](references/voice.md) | Handler signatures, live-leg rule, voice gotchas, IVR/agent examples, `context.voice` and `raw`, webhook signatures |
+| [function-context.md](references/function-context.md) | The full `FunctionContext` shape; a client for a product not pre-wired on `context` |
+| [http-endpoints-and-auth.md](references/http-endpoints-and-auth.md) | URL-to-export routing table, custom endpoints, the `auth` export and `/login`, multi-file layout, `setup()` |
+| [context-services.md](references/context-services.md) | Cache, storage, and database APIs |
+| [conversation.md](references/conversation.md) | Inbound Conversation webhooks and event helpers |
+
 ### FunctionContext and the bundled Sinch SDK
 
-Passed as the first argument to every handler:
-
-```typescript
-interface FunctionContext {
-  config: FunctionConfig;         // projectId, functionName, environment, variables
-  cache: IFunctionCache;          // key-value cache with TTL
-  storage: IFunctionStorage;      // file/blob storage
-  database: string;               // path to SQLite database file
-  requestId?: string;             // tracing ID for this request
-  timestamp?: string;             // ISO 8601 request timestamp
-  env?: Record<string, string | undefined>;
-  voice: VoiceClient;             // Voice API v2 — always present
-  conversation?: ConversationService;  // pre-authenticated when configured
-  sms?: SmsService;               // pre-authenticated when configured
-  numbers?: NumbersService;       // pre-authenticated when configured
-  assets(filename: string): Promise<string>;  // read files from assets/
-}
-```
-
-*(Summary only — confirm exact property names and types against the authoritative [Function context reference](https://developers.sinch.com/docs/functions/reference/function-context.md) before implementing.)*
-
-**The official `@sinch/sdk-core` SDK is bundled and pre-authenticated for every product** — you never install it yourself or write auth code. These four clients are ready on `context` from environment variables the platform injects; if a product's credentials aren't set the property is `undefined` (except `context.voice`, always present, which reports missing credentials only when a request is sent) — always use optional chaining: `await context.sms?.batches.send(...)`. For any other product (Verification, Number Lookup, Fax, Elastic SIP Trunking, ...), construct that product's client yourself from the same project credentials — no extra npm dependency needed, since `@sinch/sdk-core` is already a dependency of `@sinch/functions-runtime` and resolvable from `node_modules`:
-
-```typescript
-import type { FunctionContext } from '@sinch/functions-runtime';
-import { SinchClient } from '@sinch/sdk-core';
-
-export function verificationClient(context: FunctionContext): SinchClient {
-  return new SinchClient({
-    projectId: context.config.requireVariable('PROJECT_ID'),
-    keyId: context.config.requireVariable('PROJECT_ID_API_KEY'),
-    keySecret: context.config.requireVariable('PROJECT_ID_API_SECRET'),
-  });
-}
-```
-
-See the `sinch-sdks` skill for the `SinchClient` constructor and the product skill (e.g. `sinch-verification-api`) for its API. See **[references/context-services.md](references/context-services.md)** for the cache, storage, and database services.
+`context` is the first argument to every handler: `config`, `cache`, `storage`, `database` (a SQLite file path), `env`, `assets()`, and pre-authenticated SDK clients — `voice` (always present) plus `conversation`, `sms`, `numbers` (confirm the shape against the canonical doc; `undefined` when that product's credentials aren't set; use optional chaining). `@sinch/sdk-core` is already bundled: never install it or write auth code. For any other product, build a `SinchClient` from the project credentials — see **[references/function-context.md](references/function-context.md)**.
 
 ### Endpoint routing
 
-The last URL path segment maps to the export name. Voice v2 is the exception: every `call.*` event for the service is posted to the function root and dispatched by its event name, so `voiceWebhook` is the only export the platform needs. Conversation webhooks and custom HTTP endpoints can be either on the default export or as named `export async function` declarations.
-
-| URL Path | Export Called | Type | Rule |
-|---|---|---|---|
-| `POST /` with a `call.*` event body | `voiceWebhook` | Voice v2 | Routed by the event name in the body, not by path |
-| `POST /webhook/conversation` | `conversationWebhook` | Conversation webhook | Either style. `/webhook/<service>` → `<service>Webhook` (camelCase + `Webhook` suffix) |
-| `GET /status` | `status` | Custom HTTP | Either style |
-| `GET /api/health` | `health` | Custom HTTP | Last path segment wins: `/api/v2/users` → `users` |
-| `GET /` | `default` or `home` | Custom HTTP root | `home` is the TypeScript-friendly alias |
-
-*(Summary only — confirm exact path-to-export rules against the authoritative [Handlers](https://developers.sinch.com/docs/functions/functions/concepts/handlers.md) doc before implementing.)*
+The last URL path segment maps to the export name (`GET /api/health` → `health`). Voice v2 is the exception: every `call.*` event is posted to the function root and dispatched by event name, so `voiceWebhook` is the only voice export. `POST /webhook/conversation` → `conversationWebhook`. Full table: **[references/http-endpoints-and-auth.md](references/http-endpoints-and-auth.md)**.
 
 ### Call lifecycle
 
@@ -192,7 +157,9 @@ An inbound call reaches the function through a **Voice v2 service**: `sinch func
 | `call.menu`, `call.webhook.*` | `manage` | A mid-call decision point — menu input, or a `webhook` command |
 | `call.hangup`, `call.failed` | `completed` | The call ended |
 
-`onCall` also takes a `webhooks` map, keyed by the name a `webhook` command was raised under, and a `fallback` for anything unclaimed. Each handler is called as `(call, builder, context, request)` — `call` is flat (`call.from`, `call.callId`, `call.event`) and typed per slot: `incoming` gets an `IncomingCall`, `manage` a `MenuCall` whose `menu` is guaranteed once `call.event === 'call.menu'`, `completed` a `CompletedCall`. Return the builder (`.build()` is optional) and the runtime emits the wire body; return nothing and it answers `204`. `call.call` — how the call was read before this flatten — is **deprecated**, not gone: it still compiles and still returns `call` itself, but it never appears on the wire. Read fields directly off `call`; new code should not use `call.call`.
+`onCall` also takes a `webhooks` map (keyed by `webhook` command name) and a `fallback`. Each handler is called as `(call, builder, context, request)`; `call` is flat (`call.from`, `call.callId`, `call.event`) and typed per slot. Return the builder (`.build()` is optional), or nothing for `204`.
+
+v2 events are signed per service; the runtime verifies them under `WEBHOOK_PROTECTION` once `VOICE_SERVICE_SECRET` is set (deploys set it). See **[references/voice.md](references/voice.md)** for per-slot types, the deprecated `call.call`, and signature details.
 
 ### The command builder
 
@@ -206,118 +173,30 @@ export const voiceWebhook = onCall({
 });
 ```
 
-The builder's `dialPhone`, `dialSip`, `dialStream` and `dialRelay` put another party on the call: they bridge the caller to the new leg and end each leg when the other goes. Because the builder knows the call, they fill in what used to be written by hand — the leg names, the bridge, the teardown, and `from`. They never answer the call: `answer()` stays explicit. `onNoAnswer` covers busy, rejected, timed-out and failed at once, and takes a whole flow. `dialAgent` bridges to a SIP-based AI agent (ElevenLabs, Grok) the same way — see "Connecting a call to an AI agent" below.
+`dialPhone`, `dialSip`, `dialStream`, `dialRelay` and `dialAgent` bridge the caller to a new leg and end each leg when the other goes; they never answer the call, so call `answer()` first. `onNoAnswer` covers busy, rejected, timed-out and failed at once. `say`, `dialPhone` and the rest also exist as standalone functions that start a new flow, for the places that take one — a menu option, `onNoAnswer`, `onFail`.
 
-In a menu, `option` takes keypresses literally (`0`-`9`, `*`, `#`); `match` takes a regular expression. `say`, `dialPhone` and the rest also exist as standalone functions that start a new flow, for the places that take one — a menu option, `onNoAnswer`, `onFail`.
-
-See **[references/voice.md](references/voice.md)** for the live-leg rule, the handler/event table, non-obvious behaviours (AMD, `say`+`hangup` timing, the `'voice-relay'` spelling), and IVR/agent-handoff examples. For the full `CommandBuilder` method table, use IntelliSense against the `.d.ts` JSDoc under `node_modules/@sinch/functions-runtime/dist`, or the [Node.js runtime guide](https://developers.sinch.com/docs/functions/functions/runtimes/nodejs.md) — this skill does not maintain a method catalogue.
-
-*(Summary only — confirm the exact method set and argument shapes against the Voice API 2.0 API reference at https://developers.sinch.com/docs/voice-2.0 (see also the `sinch-voice-api-v2` skill) before implementing.)*
+For the full method table, use IntelliSense against the `.d.ts` JSDoc under `node_modules/@sinch/functions-runtime/dist`, or the [Node.js runtime guide](https://developers.sinch.com/docs/functions/functions/runtimes/nodejs.md) — this skill does not maintain a method catalogue. *(Summary only — confirm the exact method set and argument shapes against the Voice API 2.0 API reference at https://developers.sinch.com/docs/voice-2.0 (see also the `sinch-voice-api-v2` skill) before implementing.)*
 
 ### Placing calls with context.voice
 
-`context.voice` is the v2 client, authenticated with the project Access Key pair (`PROJECT_ID_API_KEY` / `PROJECT_ID_API_SECRET`). It dials, bridges legs, attaches a WebSocket media stream to a live call, and patches a call that is already up: `call`, `callWithStream`, `bridge`, `transfer*` (`transferToPhone`, `transferToSip`, `transferToStream`, `transferToRelay`, `transferToAgent`), `patch`.
-
-```typescript
-await context.voice.call('+15559876543', {
-  from: '+15551234567',
-  onAnswer: (c) => c.say('Your appointment is confirmed.').hangup(),
-});
-```
-
-**Escape hatch — `context.voice.raw`.** For a call-create shape this client does not model, build a flow with `context.voice.flows.*` and post it verbatim with `raw`; it is already authenticated, so no auth boilerplate is needed. `raw` only covers call creation (`POST /calls`) — it does not reach other Voice API v2 endpoints.
-
-```typescript
-import { toCallBody } from '@sinch/functions-runtime/voice';
-
-const flow = context.voice.flows.call('+15559876543', { from: '+15551234567' });
-await context.voice.raw(toCallBody(flow));
-```
-
-Everything a voice function needs imports from `@sinch/functions-runtime/voice` (`./voice/v2` is the same entry under its older name).
+`context.voice` is the v2 client: `call`, `callWithStream`, `bridge`, `transfer*`, `patch`, and `raw` for call-create shapes the client does not model. See **[references/voice.md](references/voice.md)** for examples.
 
 ### Connecting a call to an AI agent
 
-`connectAgent(provider, number, { call })` bridges an inbound call to a SIP-based AI voice agent (ElevenLabs, xAI Grok) in one call, on `call.incoming`; the builder's `dialAgent` does the same anywhere a flow runs. `realtimeAgent({ provider, prompt, tools })` instead keeps the conversation inside your function, relaying audio to a vendor's realtime API and dispatching tool calls in-process. `voiceRelay` puts a Voice Relay leg on the call, exchanging text with Sinch-run speech-to-text/text-to-speech. See **[references/voice.md](references/voice.md)** for an agent-handoff example and the non-obvious behaviours, including the `'voice-relay'` spelling.
+`connectAgent(provider, number, { call })` bridges an inbound call to a SIP-based AI voice agent (ElevenLabs, xAI Grok) in one call, on `call.incoming`; the builder's `dialAgent` does the same anywhere a flow runs. `realtimeAgent({ provider, prompt, tools })` instead keeps the conversation inside your function, relaying audio to a vendor's realtime API and dispatching tool calls in-process. `voiceRelay` puts a Voice Relay leg on the call, exchanging text with Sinch-run speech-to-text/text-to-speech. See **[references/voice.md](references/voice.md)** for an agent-handoff example.
 
-### Webhook signatures
+### Cache, storage, database, and conversation webhooks
 
-v2 events are signed by the service. Each carries `Authorization: service <serviceId>:<signature>` and an `x-timestamp`, signed with the per-service secret over the raw body, the content type, the timestamp and the path. The runtime verifies that signature under the `WEBHOOK_PROTECTION` modes (`never`, `deploy`, `always`) as soon as `VOICE_SERVICE_SECRET` holds the Base64 secret, and rejects a failing request with `401`.
+`context.cache` (key-value with TTL), `context.storage` (file/blob), and `context.database` (durable per-function SQLite) need no setup — see **[references/context-services.md](references/context-services.md)**. Inbound Conversation webhooks route to `conversationWebhook` (path `/webhook/conversation`); handle them with a plain function or `ConversationController` and helpers like `getText`, `getChannel` — see **[references/conversation.md](references/conversation.md)**. For outbound message bodies, see the **sinch-conversation-api** skill.
 
-Deploys set `VOICE_SERVICE_SECRET` for each Voice v2 service. Locally it is unset, so a function with protection on logs one warning per process and serves the webhook. Leave protection on; do not set it to `never`. List `voiceWebhook` in `auth` for Basic auth on the endpoint.
+### Custom endpoints, auth, multi-file, and setup
 
-### Cache, storage & database
+- **Custom HTTP endpoint** — any export that isn't a voice callback; return `{ statusCode, body }`.
+- **Protecting handlers** — export an `auth` array (or `'*'`). Auth is **fail-closed**; `/health` **always bypasses auth**; `voiceWebhook` can be listed. Credentials: `PROJECT_ID_API_KEY`/`PROJECT_ID_API_SECRET`, optionally `ADMIN_USER`/`ADMIN_PASSWORD` (confirm names against the canonical doc). Skipped in local dev unless those env vars are set.
+- **Multi-file** — `function.ts` stays the entry point; import siblings with `.js` extensions.
+- **`setup(runtime)`** — optional `onStartup` and `onWebSocket` hooks.
 
-`context.cache` (key-value with TTL), `context.storage` (file/blob), and `context.database` (path to a durable per-function SQLite DB) are ready to use with no setup. See **[references/context-services.md](references/context-services.md)** for the full API and examples.
-
-### Conversation webhooks
-
-Inbound Conversation API webhooks route to a `conversationWebhook` export (path `/webhook/conversation`). Handle them with a plain function or by extending `ConversationController`; read events with helpers like `getText`, `getChannel`, `getContactId`. See **[references/conversation.md](references/conversation.md)** for both approaches and the full helper list. For outbound message bodies, see the **sinch-conversation-api** skill.
-
-### Protecting handlers
-
-Any handler can require authentication except `/health`, which **always bypasses auth** — it serves platform liveness probes. `voiceWebhook` does accept `auth`, which is how you lock the v2 endpoint down while service secrets are unavailable. Auth is **fail-closed**: a handler listed in `auth` rejects a request with no or bad credentials rather than falling through to letting it in.
-
-Export an `auth` array listing the handlers to protect (an array entry can also be a static asset path, e.g. `'public/admin.html'`; unlisted static files stay public):
-
-```typescript
-export const auth = ['webhook', 'admin']; // or '*' for every handler, incl. named static assets
-
-export async function webhook(context, request) {
-  return { received: request.body }; // only reachable with valid credentials
-}
-```
-
-Credentials are your project's API key and secret, injected automatically as `PROJECT_ID_API_KEY` and `PROJECT_ID_API_SECRET` — no setup required; export `ADMIN_USER`/`ADMIN_PASSWORD` as a second variable/secret pair to accept an alternative sign-in as well. A rejected request gets one of two things: a browser navigating there is redirected to a built-in, branded `/login` page; anything else (curl, a script, `fetch()`) gets a `401` JSON body with no `WWW-Authenticate` header, so a browser never pops its own Basic Auth dialog — `curl -u user:pass` still works, since Basic credentials are sent pre-emptively. Signing in via `/login` sets an HttpOnly session cookie instead of sending Basic on every request; `POST /logout` clears it. Export your own `login`/`logout` handler to replace the built-in ones. *(Summary only — confirm exact variable names against the authoritative [Protect your function](https://developers.sinch.com/docs/functions/functions/guides/protect-your-function.md) guide before implementing.)*
-
-```bash
-curl -u $API_KEY:$API_SECRET https://your-function-url/webhook
-```
-
-In local dev, auth is skipped unless you start `sinch functions dev` with the env vars set.
-
-### Custom HTTP endpoints
-
-Any export that isn't a voice callback is a custom endpoint:
-
-```typescript
-import type { FunctionContext, FunctionRequest, FunctionResponse } from '@sinch/functions-runtime';
-
-export async function health(context: FunctionContext, request: FunctionRequest): Promise<FunctionResponse> {
-  return { statusCode: 200, body: { status: 'healthy', uptime: process.uptime() } };
-}
-
-export async function webhook(context: FunctionContext, request: FunctionRequest): Promise<FunctionResponse> {
-  if (request.method !== 'POST') return { statusCode: 400, body: { error: 'POST only' } };
-  return { statusCode: 200, body: { received: true } };
-}
-```
-
-### Multi-file functions
-
-`function.ts` is the entry point. Use `.js` extensions in imports (NodeNext resolution):
-
-```typescript
-import { onCall } from '@sinch/functions-runtime/voice';
-import { onIncoming } from './voice.js';
-import { handleMessage } from './conversation.js';
-
-export const voiceWebhook = onCall({ incoming: onIncoming });
-
-// Conversation webhooks and custom endpoints can be named exports.
-export async function conversationWebhook(context, req) { return handleMessage(context, req); }
-```
-
-### Setup hook
-
-Optional startup initialization and WebSocket endpoints:
-
-```typescript
-export function setup(runtime) {
-  runtime.onStartup(async (context) => { /* init DB, warm cache */ });
-  runtime.onWebSocket('/stream', (ws, req) => { /* handle audio frames */ });
-}
-```
+Code, the `/login`/`401` behaviour, and a curl test: **[references/http-endpoints-and-auth.md](references/http-endpoints-and-auth.md)**.
 
 ## Common Patterns
 
@@ -325,7 +204,7 @@ export function setup(runtime) {
 - **Route a call to a phone number** — an `incoming` handler returning `builder.answer().dialPhone('+15551234567')`. Add an `answered` handler to act when the callee picks up.
 - **IVR menu** — `builder.answer().menu(name, (m) => ...)` in `incoming`, then read `call.menu.menuName` and `call.menu.input` in the `manage` handler.
 - **Place an outbound call** — `await context.voice.call(to, { from, onAnswer })`, or `callWithStream` to bridge the leg to a WebSocket you serve from `setup()`.
-- **Bridge to an AI voice agent** — `connectAgent(AgentProvider.ElevenLabs, number, { call })` for a SIP-based vendor agent, or `realtimeAgent({ provider, prompt, tools })` to keep the conversation in-process. See "Connecting a call to an AI agent" and "Realtime AI voice agents" above.
+- **Bridge to an AI voice agent** — `connectAgent(AgentProvider.ElevenLabs, number, { call })` for a SIP-based vendor agent, or `realtimeAgent({ provider, prompt, tools })` to keep the conversation in-process. See "Connecting a call to an AI agent" above.
 - **Handle an inbound message** — export `conversationWebhook` (path `/webhook/conversation`), read the event with helpers like `getText` and `getChannel`. See [references/conversation.md](references/conversation.md).
 - **Custom HTTP endpoint** — export any non-callback function and return a `{ statusCode, body }` object. Add its name to the `auth` array to require Basic Auth.
 - **Persist state between calls** — `context.cache` for short-lived keys with TTL, `context.database` for durable per-function SQLite. See [references/context-services.md](references/context-services.md).
@@ -362,25 +241,20 @@ export function setup(runtime) {
 Sinch Functions has no OpenAPI spec; the `.md` developer docs below are the authoritative source. There is no Functions-on-v2 page yet, so for the v2 contract use the `sinch-voice-api-v2` skill and the Voice API 2.0 documentation at https://developers.sinch.com/docs/voice-2.0.
 
 - [LLMs.txt (full docs index)](https://developers.sinch.com/llms.txt)
+- Context, handler, endpoint and auth docs: linked from [references/function-context.md](references/function-context.md) and [references/http-endpoints-and-auth.md](references/http-endpoints-and-auth.md).
 
 **Runtime:**
 - [Node.js runtime guide](https://developers.sinch.com/docs/functions/functions/runtimes/nodejs.md)
-- [Function context reference](https://developers.sinch.com/docs/functions/reference/function-context.md)
 - [SVAML cheat sheet](https://developers.sinch.com/docs/functions/reference/svaml-cheatsheet.md)
 
 **Concepts:**
-- [Handlers (URL-to-export mapping)](https://developers.sinch.com/docs/functions/functions/concepts/handlers.md)
-- [Context object](https://developers.sinch.com/docs/functions/functions/concepts/context-object.md)
 - [Configuration & secrets](https://developers.sinch.com/docs/functions/functions/concepts/configuration-secrets.md)
 
 **Guides:**
 - [Build an IVR](https://developers.sinch.com/docs/functions/functions/guides/build-an-ivr.md)
 - [Build an SMS responder](https://developers.sinch.com/docs/functions/functions/guides/build-an-sms-responder.md)
 - [Build an AI voice agent (ElevenLabs)](https://developers.sinch.com/docs/functions/functions/guides/build-an-ai-voice-agent.md)
-- [Add a custom HTTP endpoint](https://developers.sinch.com/docs/functions/functions/guides/add-a-custom-endpoint.md)
-- [Protect your function (Basic Auth)](https://developers.sinch.com/docs/functions/functions/guides/protect-your-function.md)
 - [Integrate the Operations API (monitoring)](https://developers.sinch.com/docs/functions/functions/guides/integrate-operations-api.md)
 
 **Reference:**
 - [Platform limits](https://developers.sinch.com/docs/functions/reference/limits.md)
-- [SDK environment variables](https://developers.sinch.com/docs/functions/reference/sdk-env-vars.md)
