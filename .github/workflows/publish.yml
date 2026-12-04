@@ -26,7 +26,18 @@ jobs:
         with:
           token: ${{ secrets.TESSL_API_KEY }}
 
-      # --bump patch lets the registry auto-increment when the manifest version
-      # already exists, so re-running this workflow can never collide the way
-      # the old 1.0.<run_number> scheme did (run_number is stable across re-runs).
-      - run: tessl tile publish --bump patch
+      # Publish version is 1.<run_number>.<run_attempt>:
+      # - `--bump patch` only bumps once (1.0.0 -> 1.0.1) and fails if that
+      #   version already exists, so it collides on every run after the first.
+      # - 1.0.<run_number> alone collided on re-runs (run_number is stable
+      #   across re-runs); run_attempt makes each re-run unique.
+      # - The minor component keeps it semver-greater than every 1.0.x
+      #   already in the registry, so "latest" stays correct.
+      - name: Set unique publish version
+        run: |
+          v="1.${{ github.run_number }}.${{ github.run_attempt }}"
+          jq --arg v "$v" '.version = $v' tile.json > tile.json.tmp
+          mv tile.json.tmp tile.json
+          echo "Publishing version $v"
+
+      - run: tessl tile publish

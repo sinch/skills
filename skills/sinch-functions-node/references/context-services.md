@@ -7,7 +7,7 @@
 
 Reference for the cache/storage/database services on `FunctionContext`. Loaded on-demand from
 [SKILL.md](../SKILL.md). For the bundled Sinch SDK clients (`context.voice`, `context.conversation`,
-`context.sms`, `context.numbers`, and any other product), see "The bundled SDK" in SKILL.md, the
+`context.sms`, `context.numbers`, and any other product), see [function-context.md](function-context.md), the
 `sinch-sdks` skill, and the product skill.
 
 ## Cache

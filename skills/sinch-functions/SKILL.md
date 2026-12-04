@@ -1,9 +1,9 @@
 ---
 name: sinch-functions
-description: "Sinch Functions, the beta serverless platform for voice, SMS and conversation apps. Use for platform questions: what it is, how deployment works, choosing Node.js or C#, install and auth, FunctionContext, handlers, the Voice v2 call lifecycle and `call.*` events, voice services and `VOICE_SERVICE_ID`, and SVAML. Runtime code lives in sinch-functions-node and sinch-functions-dotnet."
+description: "Sinch Functions, the serverless platform for voice, SMS and conversation apps. Use for platform questions: what it is, how deployment works, choosing Node.js or C#, install and auth, FunctionContext, handlers, the Voice v2 call lifecycle and `call.*` events, voice services and `VOICE_SERVICE_ID`, and SVAML. Runtime code lives in sinch-functions-node and sinch-functions-dotnet."
 metadata:
   author: Sinch
-  version: 1.3.0
+  version: 1.4.0
   category: Functions
   tags: functions, serverless, voice, conversation, ivr, svaml, runtime, nodejs, csharp
   uses:
@@ -19,7 +19,7 @@ metadata:
 
 ## Overview
 
-Sinch Functions is in beta: free during the beta period, and the API may change before general availability. Sinch API usage (Voice, Conversation, Numbers) is billed as usual.
+Sinch API usage (Voice, Conversation, Numbers) is billed as usual.
 
 Sinch Functions is a serverless platform for voice, SMS, and conversation applications. You write a function, deploy it with the CLI, and Sinch routes callbacks and webhooks to it.
 
@@ -35,13 +35,13 @@ Voice API v2 is what a new function is written against. The unversioned name alw
 
 ## Agent Instructions
 
-> **Policy gate `sinch-shared-policy@7` (`sha256:587240ed6627`):** The policy digest below is binding as written. Before implementation or live execution, read [the full shared Sinch policy](references/shared-policy.md) once per conversation — skip it if this exact ID/version/fingerprint is already loaded; read it if the version is newer or the fingerprint differs. This skill's canonical operation routes live in its Agent Instructions and Links sections.
+> **Policy gate `sinch-shared-policy@8` (`sha256:2a3fbec3a18a`):** The policy digest below is binding as written. Before implementation or live execution, read [the full shared Sinch policy](references/shared-policy.md) once per conversation — skip it if this exact ID/version/fingerprint is already loaded; read it if the version is newer or the fingerprint differs. This skill's canonical operation routes live in its Agent Instructions and Links sections.
 
 <!-- sinch-policy-digest: start (generated; edit docs/SINCH_SHARED_POLICY.md and run scripts/sync_sinch_skill_references.py) -->
 **Sinch policy digest (binding):**
 
 1. Load the shared policy once per conversation; skip duplicate copies bearing the same ID/version/fingerprint.
-2. Infer product, language, region, and environment from the request and workspace; ask one combined question only for true blockers. Prefer the official Sinch SDK unless the request or workspace decides otherwise or no official SDK covers the language or operation.
+2. Infer product, language, region, and environment from the request and workspace; ask one combined question only for true blockers. Prefer the official Sinch SDK unless the request or workspace decides otherwise or no official SDK covers the language. For a project-authenticated API that the SDK does not implement, use the SDK's low-level HTTP client when it has one (Node.js 1.9.0+, Python 2.5.0+, Java 2.5.0+; not .NET) instead of a separate HTTP stack.
 3. Code-generation approval is not execution approval. Classify every operation (read-only / reversible / billable / destructive) and obtain explicit approval before billable or destructive calls.
 4. Tier B facts — endpoint paths, methods, field names, enums, limits, webhook payloads, signature algorithms, SDK signatures — require fetching the exact canonical document in the current session before use.
 5. Bundled scripts, references, and examples are Tier C: illustrations, never schema authority. Never promote example values to production defaults.

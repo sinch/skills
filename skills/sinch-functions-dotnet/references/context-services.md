@@ -7,7 +7,7 @@
 
 Reference for the persistence and state services on `FunctionContext`. Loaded on-demand from
 [SKILL.md](../SKILL.md). For the bundled Sinch SDK clients (`Context.Voice`, `Context.Conversation`,
-`Context.Sms`, `Context.Numbers`, and any other product), see "The bundled SDK" in SKILL.md, the
+`Context.Sms`, `Context.Numbers`, and any other product), see [function-context.md](function-context.md), the
 `sinch-sdks` skill, and the product skill.
 
 All three services are injected into every controller via `FunctionContext` (`Context.Cache`, `Context.Storage`, `Context.Database`). In development they use local in-memory or filesystem backends; in production they are persistent and durable.

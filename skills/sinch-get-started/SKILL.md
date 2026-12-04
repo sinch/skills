@@ -3,7 +3,7 @@ name: sinch-get-started
 description: "Global entry point for connecting an AI agent to Sinch. Sets up the agent first (Sinch CLI, Sinch skills, Sinch Docs MCP server, or the Sinch plugins on chat agents and locked-down devices), then asks whether the user has a Sinch account. Users with an account store and verify an access key and go to the right product skill; users without one, or who want to try Sinch first, are handed to sinch-onboarding. Use when the user says 'get started with Sinch', 'set up Sinch for my agent', 'connect my agent to Sinch', 'install the Sinch skills', 'I am new to Sinch', or pastes a get-started prompt from sinch.com. Do NOT use for sign-up or trial testing on its own (use sinch-onboarding), or once the agent is set up and the user has a specific product task (load that product skill)."
 metadata:
   author: Sinch
-  version: 1.0.0
+  version: 1.1.0
   category: Core
   tags: getting-started, onboarding, signup, access-keys, agent-setup, skills, mcp, docs-mcp, first-api-call
   uses:
@@ -36,13 +36,13 @@ It is product-neutral: it does not pick SMS, Voice, Email or any other product f
 
 ## Agent Instructions
 
-> **Policy gate `sinch-shared-policy@7` (`sha256:587240ed6627`):** The policy digest below is binding as written. Before implementation or live execution, read [the full shared Sinch policy](references/shared-policy.md) once per conversation — skip it if this exact ID/version/fingerprint is already loaded; read it if the version is newer or the fingerprint differs. This skill's canonical operation routes live in its Agent Instructions and Links sections.
+> **Policy gate `sinch-shared-policy@8` (`sha256:2a3fbec3a18a`):** The policy digest below is binding as written. Before implementation or live execution, read [the full shared Sinch policy](references/shared-policy.md) once per conversation — skip it if this exact ID/version/fingerprint is already loaded; read it if the version is newer or the fingerprint differs. This skill's canonical operation routes live in its Agent Instructions and Links sections.
 
 <!-- sinch-policy-digest: start (generated; edit docs/SINCH_SHARED_POLICY.md and run scripts/sync_sinch_skill_references.py) -->
 **Sinch policy digest (binding):**
 
 1. Load the shared policy once per conversation; skip duplicate copies bearing the same ID/version/fingerprint.
-2. Infer product, language, region, and environment from the request and workspace; ask one combined question only for true blockers. Prefer the official Sinch SDK unless the request or workspace decides otherwise or no official SDK covers the language or operation.
+2. Infer product, language, region, and environment from the request and workspace; ask one combined question only for true blockers. Prefer the official Sinch SDK unless the request or workspace decides otherwise or no official SDK covers the language. For a project-authenticated API that the SDK does not implement, use the SDK's low-level HTTP client when it has one (Node.js 1.9.0+, Python 2.5.0+, Java 2.5.0+; not .NET) instead of a separate HTTP stack.
 3. Code-generation approval is not execution approval. Classify every operation (read-only / reversible / billable / destructive) and obtain explicit approval before billable or destructive calls.
 4. Tier B facts — endpoint paths, methods, field names, enums, limits, webhook payloads, signature algorithms, SDK signatures — require fetching the exact canonical document in the current session before use.
 5. Bundled scripts, references, and examples are Tier C: illustrations, never schema authority. Never promote example values to production defaults.
@@ -262,7 +262,7 @@ Instead, set the agent up through its own plugin or connector system, which the 
 Pick the steps for the host you identified, and show only those. Never suggest a command your host does not support, such as a `/plugin` slash command outside Claude Code.
 
 1. **Coding agent with a Sinch plugin (preferred).** Use the plugin route in the [host file](#host-steps). If you can install plugins yourself, offer to, and ask before doing it.
-2. **Chat app** (Claude, ChatGPT, Gemini, Grok, Copilot, Lovable and others, in a browser, desktop or phone). There is no Sinch plugin. Follow [references/hosts/chat-apps.md](references/hosts/chat-apps.md) and the app's own [host file](#host-steps): name the app, skip steps 1 and 2, and offer the docs connector only where it gives the exact clicks. Never tell the user to find "a custom connector or remote MCP server" on their own.
+2. **Chat app** (Claude, ChatGPT, Gemini, Grok, Copilot, Lovable and others, in a browser, desktop or phone). There is no Sinch plugin. Follow [references/hosts/chat-apps.md](references/hosts/chat-apps.md) and the app's own [host file](#host-steps): name the app, skip steps 1 and 2, and offer the docs connector only where it gives the exact clicks. Give the exact clicks from the host file instead of a vague pointer to "a custom connector or remote MCP server".
 3. **Neither.** Continue without tooling. You can still read the Sinch docs as Markdown from https://developers.sinch.com/llms.txt if you can fetch URLs.
 
 After this route, do [Load what you installed](#load-what-you-installed-user), then continue at step 4. At step 5, use [Step 5 for non-developers](#step-5-for-non-developers) unless the plugin has its own secure place for the key; then name that exact place. If you cannot run commands, you cannot do step 6; say so plainly, and treat a working read-only call through the plugin's tools, if it has any, as the check.

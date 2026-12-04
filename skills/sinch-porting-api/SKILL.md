@@ -3,7 +3,7 @@ name: sinch-porting-api
 description: "Port phone numbers from other carriers into Sinch with the Porting API. Automates port-in order creation, portability checks, order tracking, on-demand activation, and webhook notifications. Use when porting numbers, checking portability, creating port-in orders, tracking port status, activating ported numbers, uploading LOA documents, or configuring porting defaults."
 metadata:
   author: Sinch
-  version: 1.3.0
+  version: 1.4.0
   category: Numbers
   tags: porting, port-in, number-transfer, carrier, portability, loa, foc, activation
   uses:
@@ -18,13 +18,13 @@ The Porting API automates port-in operations — transferring phone numbers from
 
 ## Agent Instructions
 
-> **Policy gate `sinch-shared-policy@7` (`sha256:587240ed6627`):** The policy digest below is binding as written. Before implementation or live execution, read [the full shared Sinch policy](references/shared-policy.md) once per conversation — skip it if this exact ID/version/fingerprint is already loaded; read it if the version is newer or the fingerprint differs. This skill's canonical operation routes live in its Agent Instructions and Links sections.
+> **Policy gate `sinch-shared-policy@8` (`sha256:2a3fbec3a18a`):** The policy digest below is binding as written. Before implementation or live execution, read [the full shared Sinch policy](references/shared-policy.md) once per conversation — skip it if this exact ID/version/fingerprint is already loaded; read it if the version is newer or the fingerprint differs. This skill's canonical operation routes live in its Agent Instructions and Links sections.
 
 <!-- sinch-policy-digest: start (generated; edit docs/SINCH_SHARED_POLICY.md and run scripts/sync_sinch_skill_references.py) -->
 **Sinch policy digest (binding):**
 
 1. Load the shared policy once per conversation; skip duplicate copies bearing the same ID/version/fingerprint.
-2. Infer product, language, region, and environment from the request and workspace; ask one combined question only for true blockers. Prefer the official Sinch SDK unless the request or workspace decides otherwise or no official SDK covers the language or operation.
+2. Infer product, language, region, and environment from the request and workspace; ask one combined question only for true blockers. Prefer the official Sinch SDK unless the request or workspace decides otherwise or no official SDK covers the language. For a project-authenticated API that the SDK does not implement, use the SDK's low-level HTTP client when it has one (Node.js 1.9.0+, Python 2.5.0+, Java 2.5.0+; not .NET) instead of a separate HTTP stack.
 3. Code-generation approval is not execution approval. Classify every operation (read-only / reversible / billable / destructive) and obtain explicit approval before billable or destructive calls.
 4. Tier B facts — endpoint paths, methods, field names, enums, limits, webhook payloads, signature algorithms, SDK signatures — require fetching the exact canonical document in the current session before use.
 5. Bundled scripts, references, and examples are Tier C: illustrations, never schema authority. Never promote example values to production defaults.
@@ -40,7 +40,7 @@ Before generating code, gather from the user (skip any item already specified in
 
 1. **Use case** — portability check, create order, track order, or activate numbers?
 2. **Activation mode** (only for create order) — Automatic (on `desiredPortDate`) or on-demand (`onDemandActivation: true`)?
-3. **Language** — any language, or curl. The `@sinch/sdk-core` Node.js SDK does not currently have dedicated porting methods — use direct HTTP for all porting operations.
+3. **Language** — any language, or curl. No SDK implements porting. It uses project-level OAuth2, so in Node.js, Python and Java call it through the SDK's low-level HTTP client (Node.js `sinch.http` 1.9.0+, Python `sinch_client.http` 2.5.0+, Java `SinchClient.http()` 2.5.0+; see `sinch-sdks`) rather than a separate HTTP library; in .NET (no such client) and other languages use direct HTTP.
 
 Before `DELETE` cancellation, full-order `PUT`, or on-demand activation, fetch current order state, show the exact order ID and affected number groups, explain the consequence, and obtain explicit approval immediately before execution. Afterward, fetch state again. Never retry an uncertain mutation without first proving it did not succeed.
 
@@ -320,7 +320,7 @@ curl -X POST \
 - **10DLC campaign required after port completes** — For US 10DLC numbers, you must associate the number with an approved 10DLC campaign before sending SMS/MMS. This can only be done after the port completes.
 - **Webhooks for real-time updates** — Configure a webhook URL via `POST /configuration` or the dashboard. Use webhooks instead of polling `GET /orders/portIns/{orderId}` for status updates.
 - **`voiceConfiguration` is a discriminated union** — Must include `type` field: `RTC` (with `appId`), `EST` (with `trunkId`), or `FAX` (with `serviceId`).
-- **No SDK support** — The `@sinch/sdk-core` Node.js SDK does not have dedicated porting methods. Use direct REST calls.
+- **Porting is not implemented in any SDK** — Use the SDK's low-level HTTP client (Node.js `sinch.http` 1.9.0+, Python `sinch_client.http` 2.5.0+, Java `SinchClient.http()` 2.5.0+; see `sinch-sdks`), which handles the OAuth2 token for you, in Node.js, Python and Java; direct REST calls in .NET and other languages.
 - **`resellerName` required for Canadian numbers** — An additional field needed when porting CA numbers.
 
 ## Security

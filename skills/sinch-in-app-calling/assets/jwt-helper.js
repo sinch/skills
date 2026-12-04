@@ -79,7 +79,7 @@ export default class JWT {
       iss: `//rtc.sinch.com/applications/${this.key}`,
       sub: `//rtc.sinch.com/applications/${this.key}/users/${this.username}`,
       iat: this.convertToSeconds(this.iat),
-      exp: this.convertToSeconds(this.iat) + 600000,
+      exp: this.convertToSeconds(this.iat) + 600,
       nonce,
     };
   }

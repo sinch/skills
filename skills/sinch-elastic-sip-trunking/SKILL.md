@@ -3,7 +3,7 @@ name: sinch-elastic-sip-trunking
 description: Provisions SIP trunks, endpoints, ACLs, credential lists, and phone numbers via the Sinch Elastic SIP Trunking REST API. Use when the user needs SIP connectivity, trunk provisioning, inbound/outbound PSTN voice routing, PBX integration, or SIP-to-PSTN bridging.
 metadata:
   author: Sinch
-  version: 1.3.0
+  version: 1.4.0
   category: Voice
   tags: sip, trunking, est, pstn, voice, pbx, inbound, outbound
   uses:
@@ -19,13 +19,13 @@ The Sinch Elastic SIP Trunking (EST) API lets you programmatically provision SIP
 
 ## Agent Instructions
 
-> **Policy gate `sinch-shared-policy@7` (`sha256:587240ed6627`):** The policy digest below is binding as written. Before implementation or live execution, read [the full shared Sinch policy](references/shared-policy.md) once per conversation — skip it if this exact ID/version/fingerprint is already loaded; read it if the version is newer or the fingerprint differs. This skill's canonical operation routes live in its Agent Instructions and Links sections.
+> **Policy gate `sinch-shared-policy@8` (`sha256:2a3fbec3a18a`):** The policy digest below is binding as written. Before implementation or live execution, read [the full shared Sinch policy](references/shared-policy.md) once per conversation — skip it if this exact ID/version/fingerprint is already loaded; read it if the version is newer or the fingerprint differs. This skill's canonical operation routes live in its Agent Instructions and Links sections.
 
 <!-- sinch-policy-digest: start (generated; edit docs/SINCH_SHARED_POLICY.md and run scripts/sync_sinch_skill_references.py) -->
 **Sinch policy digest (binding):**
 
 1. Load the shared policy once per conversation; skip duplicate copies bearing the same ID/version/fingerprint.
-2. Infer product, language, region, and environment from the request and workspace; ask one combined question only for true blockers. Prefer the official Sinch SDK unless the request or workspace decides otherwise or no official SDK covers the language or operation.
+2. Infer product, language, region, and environment from the request and workspace; ask one combined question only for true blockers. Prefer the official Sinch SDK unless the request or workspace decides otherwise or no official SDK covers the language. For a project-authenticated API that the SDK does not implement, use the SDK's low-level HTTP client when it has one (Node.js 1.9.0+, Python 2.5.0+, Java 2.5.0+; not .NET) instead of a separate HTTP stack.
 3. Code-generation approval is not execution approval. Classify every operation (read-only / reversible / billable / destructive) and obtain explicit approval before billable or destructive calls.
 4. Tier B facts — endpoint paths, methods, field names, enums, limits, webhook payloads, signature algorithms, SDK signatures — require fetching the exact canonical document in the current session before use.
 5. Bundled scripts, references, and examples are Tier C: illustrations, never schema authority. Never promote example values to production defaults.
@@ -43,7 +43,7 @@ Before generating code, gather from the user (skip any item already specified in
 2. **Auth method for the trunk** (if outbound or both) — ACL-based (static IPs) or Credential-based (digest auth / dynamic IPs)?
 3. **Endpoint type** (if inbound or both) — Static endpoint (fixed IP/port) or Registered endpoint (SIP UA registers dynamically)?
 4. **Approach** — SDK or direct API calls (curl/fetch/requests)?
-5. **Language** — for SDK: Node.js only, and EST support is **deprecated** there since `@sinch/sdk-core` 1.6.0 (removal planned for SDK v2) — prefer direct HTTP for new code. For direct API: any language, or curl. Python, Java, and .NET must use direct HTTP.
+5. **Language** — for SDK: Node.js only, and EST support is **deprecated** there since `@sinch/sdk-core` 1.6.0 (removal planned for SDK v2), so for new code use the low-level HTTP client instead (Node.js `sinch.http` 1.9.0+, Python `sinch_client.http` 2.5.0+, Java `SinchClient.http()` 2.5.0+; see `sinch-sdks`). For direct API: any language, or curl. .NET must use direct HTTP.
 
 When the user chooses **SDK**, refer to the `sinch-sdks` skill for installation and client initialization, then to the API references linked in References.
 
@@ -118,7 +118,7 @@ See `sinch-authentication` for full setup, most importantly how to obtain `{SINC
 
 ### SDK Installation
 
-See `sinch-sdks` for installation and client initialization. Note: EST is only supported in the **Node.js SDK**, where it is deprecated since 1.6.0 and will be removed in SDK v2. Prefer direct HTTP for new integrations in every language.
+See `sinch-sdks` for installation and client initialization. Note: EST is only supported in the **Node.js SDK**, where it is deprecated since 1.6.0 and will be removed in SDK v2. For new integrations, call the API through the SDK's low-level HTTP client (Node.js `sinch.http` 1.9.0+, Python `sinch_client.http` 2.5.0+, Java `SinchClient.http()` 2.5.0+; see `sinch-sdks`) in Node.js, Python and Java; in .NET use direct HTTP.
 
 ### First API Call — Create a Trunk
 

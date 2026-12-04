@@ -1,9 +1,9 @@
 ---
 name: sinch-sdks
-description: "Sinch SDK installation and client initialization for Node.js, Python, Java, and .NET. Use when installing a Sinch SDK, initializing SinchClient, setting up SDK credentials, configuring conversation or SMS region in SDK, configuring SDK retries, checking which products an SDK version supports, or building a multi-product SDK client. For In-App Calling SDKs, see sinch-in-app-calling."
+description: "Sinch SDK installation and client initialization for Node.js, Python, Java, and .NET. Use when installing a Sinch SDK, creating and configuring the SDK client (`SinchClient`, credentials, regions, retries, timeouts, logging), checking which products an SDK version supports, building a multi-product client, or using SDK features such as error handling, pagination, the low-level HTTP client, a custom HTTP transport or proxy, and Sinch Events (webhooks) helpers. For In-App Calling SDKs, see sinch-in-app-calling."
 metadata:
   author: Sinch
-  version: 1.3.0
+  version: 1.4.0
   category: Core
   tags: sdk, node, python, java, dotnet, sinch-client, installation
   uses:
@@ -14,19 +14,19 @@ metadata:
 
 ## Overview
 
-Cross-cutting skill that covers SDK installation and client initialization for all Sinch products. Determines the correct SDK and provides init code per language.
+Cross-cutting skill that covers SDK installation and client initialization for all Sinch products. Determines the correct SDK and routes to the detailed references for each language: initialization, configuration, errors, pagination, custom HTTP transport and Sinch Events.
 
 For authentication setup (credentials, OAuth2, Basic auth, signed requests), see `sinch-authentication`. For In-App Calling SDKs (Browser, iOS, Android), see `sinch-in-app-calling`.
 
 ## Agent Instructions
 
-> **Policy gate `sinch-shared-policy@7` (`sha256:587240ed6627`):** The policy digest below is binding as written. Before implementation or live execution, read [the full shared Sinch policy](references/shared-policy.md) once per conversation — skip it if this exact ID/version/fingerprint is already loaded; read it if the version is newer or the fingerprint differs. This skill's canonical operation routes live in its Agent Instructions and Links sections.
+> **Policy gate `sinch-shared-policy@8` (`sha256:2a3fbec3a18a`):** The policy digest below is binding as written. Before implementation or live execution, read [the full shared Sinch policy](references/shared-policy.md) once per conversation — skip it if this exact ID/version/fingerprint is already loaded; read it if the version is newer or the fingerprint differs. This skill's canonical operation routes live in its Agent Instructions and Links sections.
 
 <!-- sinch-policy-digest: start (generated; edit docs/SINCH_SHARED_POLICY.md and run scripts/sync_sinch_skill_references.py) -->
 **Sinch policy digest (binding):**
 
 1. Load the shared policy once per conversation; skip duplicate copies bearing the same ID/version/fingerprint.
-2. Infer product, language, region, and environment from the request and workspace; ask one combined question only for true blockers. Prefer the official Sinch SDK unless the request or workspace decides otherwise or no official SDK covers the language or operation.
+2. Infer product, language, region, and environment from the request and workspace; ask one combined question only for true blockers. Prefer the official Sinch SDK unless the request or workspace decides otherwise or no official SDK covers the language. For a project-authenticated API that the SDK does not implement, use the SDK's low-level HTTP client when it has one (Node.js 1.9.0+, Python 2.5.0+, Java 2.5.0+; not .NET) instead of a separate HTTP stack.
 3. Code-generation approval is not execution approval. Classify every operation (read-only / reversible / billable / destructive) and obtain explicit approval before billable or destructive calls.
 4. Tier B facts — endpoint paths, methods, field names, enums, limits, webhook payloads, signature algorithms, SDK signatures — require fetching the exact canonical document in the current session before use.
 5. Bundled scripts, references, and examples are Tier C: illustrations, never schema authority. Never promote example values to production defaults.
@@ -38,7 +38,7 @@ For authentication setup (credentials, OAuth2, Basic auth, signed requests), see
 11. Do the work yourself when a Sinch API, SDK, or CLI command can do it. Before telling the user to do a step in the dashboard, check the canonical docs and the CLI for a way to automate it; for one-off setup that the code under construction does not depend on, the CLI is enough when it is installed and logged in; hand a step to the user only when no API or CLI covers it, it needs their identity, a secret only they can see, or their legal acceptance, or they asked to do it themselves.
 <!-- sinch-policy-digest: end -->
 
-If the user hasn't specified which language or platform, ask first — the SDK and init pattern differ by language. Use the table below to route to the correct reference.
+If the user hasn't specified which language or platform, ask first — the SDK and init pattern differ by language. Use the SDK References section below to find the right file.
 
 ## Source of Truth — what to load, and what is authoritative
 
@@ -62,11 +62,11 @@ encoding you only saw in a summary.
 
 ## SDK Installation
 
-| Language | Package | Install | Latest (as of 2026-11-05) | Runtime |
+| Language | Package | Install | Latest (as of 2026-12-03) | Runtime |
 |----------|---------|---------|---------------------------|---------|
-| Node.js | `@sinch/sdk-core` | `npm install @sinch/sdk-core` | 1.8.0 | Node.js 18, 20, 22 |
-| Python | `sinch` | `pip install sinch` | 2.4.0 | Python 3.9–3.14 |
-| Java | `com.sinch.sdk:sinch-sdk-java` | Maven dependency | 2.4.0 | Java 8, 11, 17, 21, 25 |
+| Node.js | `@sinch/sdk-core` | `npm install @sinch/sdk-core` | 1.9.0 | Node.js 18, 20, 22 |
+| Python | `sinch` | `pip install sinch` | 2.5.0 | Python 3.9–3.14 |
+| Java | `com.sinch.sdk:sinch-sdk-java` | Maven dependency | 2.5.0 | Java 8, 11, 17, 21, 25 |
 | .NET | `Sinch` | `dotnet add package Sinch` | 1.5.1 | .NET 6, 7, 8 |
 
 Versions move often — check the registry (Links) for the current release before pinning one. All four SDKs are **server-side only**; never ship them in browser, mobile, or desktop clients, as that exposes your credentials.
@@ -91,30 +91,48 @@ Not all products are available in all SDKs. Check the table before recommending 
 | Provisioning API | ⚠ webhooks + RCS account activities only (1.6.0+) | ❌ | ❌ | ❌ |
 | 10DLC Registration | ❌ | ❌ | ❌ | ❌ |
 
-✅ = supported, ⚠ = partial, preview, or deprecated, ❌ = not available (use direct HTTP). A version in brackets is the first SDK release with that support; older releases lack it.
+✅ = supported, ⚠ = partial, preview, or deprecated, ❌ = not implemented in the SDK (call it through the SDK's low-level HTTP client if it has one, otherwise direct HTTP; see below). A version in brackets is the first SDK release with that support; older releases lack it.
 
 *(Summary of the SDK READMEs and release notes as of 2026-11-05 — confirm against the SDK's own README "Supported APIs" section or its changelog before telling a user a product is or isn't covered.)*
 
 Voice API v1 and v2 are separate APIs, and new voice projects default to v2 (see the `sinch-voice-api-v2` skill). Python SDK 2.0 and later do not include Voice API v1. *(Summary only — confirm versions in the [Voice API support by SDK version](https://developers.sinch.com/docs/sdks.md) table before installing or upgrading.)*
 
-When a product is not supported in the user's chosen SDK, guide them to use direct HTTP calls instead.
+When a product is not supported in the user's chosen SDK:
 
-## SDK Init References
+- **Project-level authentication** (OAuth2 with project access keys, e.g. Porting, Number Order, Imported Numbers, 10DLC, Provisioning, Elastic SIP Trunking, Fax): keep the SDK and call the API through its **low-level HTTP client**. It reuses the client's credentials, token refresh, 429 retries and error handling. Do not add `requests`, `httpx`, `fetch` or `axios` next to the SDK for these APIs.
 
-For language-specific initialization code, use the references:
+  | SDK | Low-level HTTP client | Since |
+  |-----|-----------------------|-------|
+  | Node.js | `sinch.http` ([http-client](references/node/http-client.md)) | 1.9.0 |
+  | Python | `sinch_client.http` ([http-client](references/python/http-client.md)) | 2.5.0 |
+  | Java | `SinchClient.http()` | 2.5.0 |
+  | .NET | none | use direct HTTP |
 
-- Node.js: [references/sdk-init-node.md](references/sdk-init-node.md)
-- Python: [references/sdk-init-python.md](references/sdk-init-python.md)
-- Java: [references/sdk-init-java.md](references/sdk-init-java.md)
-- .NET: [references/sdk-init-dotnet.md](references/sdk-init-dotnet.md)
+The URL, body and query still come from the product's canonical API docs.
 
-If language is unknown, ask first. The SDKs handle token refresh automatically.
+## SDK References
+
+Each language keeps its detailed references in `references/<language>/`, with the same file names in every language. Open only the file that matches the task:
+
+| Task | File |
+|------|------|
+| Install the SDK, create the client, set credentials and regions, tune retries, timeouts and logging | `init.md` |
+| Understand how the SDK is organized: domains, naming, inputs and outputs | `architecture.md` |
+| Handle errors | `errors.md` |
+| Page through list results | `pagination.md` |
+| Call an API the SDK does not cover | `http-client.md` |
+| Use a proxy or a custom HTTP client | `custom-transport.md` |
+| Receive and validate webhooks (Sinch Events) | `sinch-events.md` |
+
+What exists today:
+
+- **Node.js:** [init](references/node/init.md), [architecture](references/node/architecture.md), [errors](references/node/errors.md), [pagination](references/node/pagination.md), [http-client](references/node/http-client.md), [custom-transport](references/node/custom-transport.md), [sinch-events](references/node/sinch-events.md).
+- **Python:** [init](references/python/init.md), [architecture](references/python/architecture.md), [errors](references/python/errors.md), [pagination](references/python/pagination.md), [http-client](references/python/http-client.md), [custom-transport](references/python/custom-transport.md), [sinch-events](references/python/sinch-events.md).
+- **Java and .NET:** only the initialization reference for now: [Java](references/sdk-init-java.md), [.NET](references/sdk-init-dotnet.md). Their `references/<language>/` folders will follow the same layout and replace these files.
 
 ## Key Concepts
 
 **`@sinch/sdk-core`** — Unified Node.js SDK covering all project-scoped and application-scoped Sinch APIs. Individual packages (e.g., `@sinch/voice`, `@sinch/verification`) are also available.
-
-**`sinch` (Python)** — Python SDK (v2.0.0+), synchronous client only, Pydantic v2. Since 2.0.0 it covers project-scoped APIs only: Voice API v1 and Verification were removed, and Voice API v2 returned in 2.2.0 on project credentials.
 
 **`sinch-sdk-java`** — Java SDK (v2.0.0+) via Maven Central. Voice API v2 is under `client.voice().v2()` (2.3.0+).
 
@@ -126,28 +144,18 @@ If language is unknown, ask first. The SDKs handle token refresh automatically.
 
 **Multi-product client** — Provide both project and application credentials in a single `SinchClient` to access all APIs.
 
-**Conversation region** — Must be set explicitly when using the Conversation API. Values: `us`, `eu`, `br`. All four SDK READMEs now document it as required; Python and Java v2.0.0+ fail at runtime without it.
+**Regions** — Conversation and SMS need an explicit region in every SDK (Python and Java fail at runtime without it), and a client that uses both must set the same one. The accepted values are in the language's init reference.
 
-**SMS region** — `us`, `eu`, `au`, `br`, `ca`. Required for the SMS API; when one client uses both SMS and Conversation, set both to the same region.
-
-**HTTP 429 retries** — Node.js (1.6.0+), Python (2.2.0+), and Java (2.2.0+) retry rate-limited calls and token fetches automatically: policy `DEFAULT` (honor `Retry-After`, else backoff), `RETRY_AFTER`, `BACKOFF`, or `NONE`; 3 retries by default. Set `NONE` when an outer layer already retries, so retries don't multiply. *(Summary only — confirm exact names/encoding/enums against the authoritative [Sinch Developer Docs](https://developers.sinch.com) doc before implementing.)*
+**HTTP 429 retries** — Node.js (1.6.0+), Python (2.2.0+), and Java (2.2.0+) retry rate-limited calls and token fetches automatically, 3 times by default. Set the policy to `NONE` when an outer layer already retries, so retries don't multiply. Policy names and settings are in the language's init reference. *(Summary only — confirm details in that reference or the authoritative [Sinch Developer Docs](https://developers.sinch.com) before implementing.)*
 
 ## Common Patterns
 
-- **Project-scoped quick start** — Init `SinchClient` with project credentials. See language-specific ref.
-- **Application-scoped quick start** — Init `SinchClient` with app key/secret. See language-specific ref.
-- **Multi-product client** — Pass both credential sets to a single client instance.
-- **Regional Conversation API** — Set `conversationRegion` during init in every SDK.
 - **Voice API v2** — Project-credential client; methods on `sinch.voice.v2` (Node.js), `sinch_client.voice.v2` (Python), `client.voice().v2()` (Java). Load `sinch-voice-api-v2` for the API itself.
-- **Retry tuning** — Configure the retry policy on the client (see the language reference), not with an outer retry loop.
 
 ## Gotchas
 
-- **Not all products are available in all SDKs** — Check the Product Coverage table before recommending an SDK. For unsupported products, use direct HTTP calls.
-- **Conversation region is required** — Python and Java SDKs fail at runtime without `conversation_region`. Set it explicitly in Node.js and .NET too.
+- **Not all products are available in all SDKs** — Check the Product Coverage table before recommending an SDK. For an unsupported product with project-level auth, use the SDK's low-level HTTP client (Node.js 1.9.0+, Python 2.5.0+, Java 2.5.0+); .NET has none, so use direct HTTP calls.
 - **Voice v1 and Verification use application credentials; Voice v2 does not** — v2 uses project Access Keys. Don't give a Voice v2 client an application key/secret.
-- **Python SDK 2.x has no Voice v1 or Verification** — Pin `sinch<2` only to maintain an existing integration; otherwise use direct HTTP for Verification, or Voice API v2.
-- **Elastic SIP Trunking is deprecated in the Node.js SDK** (1.6.0) and will be removed in SDK v2 — prefer direct HTTP for new EST code.
 - **SMS API is end-of-sale** — Prefer the Conversation API for new integrations. Projects created after 2026-04-15 must use service plan credentials for SMS.
 - **Breaking changes in minor releases** — e.g. Node.js 1.5.0 stopped re-exporting `@sinch/sdk-client` from domain packages (import from `@sinch/sdk-core`), Node.js 1.7.0 and Python 2.3.0 renamed Voice v2 `onFail`/`on_fail` to `onFailure`/`on_failure`, Node.js 1.8.0 changed the Fax `coverPages.list()` type. Read the release notes when upgrading.
 - **SDKs auto-refresh OAuth2 tokens** — No need to manually handle token expiry when using SDKs.

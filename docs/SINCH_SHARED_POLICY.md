@@ -14,7 +14,7 @@ These rules are always binding; the sections below define each precisely. This l
 
 <!-- Digest: start -->
 1. Load the shared policy once per conversation; skip duplicate copies bearing the same ID/version/fingerprint.
-2. Infer product, language, region, and environment from the request and workspace; ask one combined question only for true blockers. Prefer the official Sinch SDK unless the request or workspace decides otherwise or no official SDK covers the language or operation.
+2. Infer product, language, region, and environment from the request and workspace; ask one combined question only for true blockers. Prefer the official Sinch SDK unless the request or workspace decides otherwise or no official SDK covers the language. For a project-authenticated API that the SDK does not implement, use the SDK's low-level HTTP client when it has one (Node.js 1.9.0+, Python 2.5.0+, Java 2.5.0+; not .NET) instead of a separate HTTP stack.
 3. Code-generation approval is not execution approval. Classify every operation (read-only / reversible / billable / destructive) and obtain explicit approval before billable or destructive calls.
 4. Tier B facts — endpoint paths, methods, field names, enums, limits, webhook payloads, signature algorithms, SDK signatures — require fetching the exact canonical document in the current session before use.
 5. Bundled scripts, references, and examples are Tier C: illustrations, never schema authority. Never promote example values to production defaults.
@@ -46,7 +46,7 @@ Ask only for unresolved information that blocks the next action:
 
 - Combine related questions into one concise prompt unless answers must be collected sequentially.
 - Do not ask for a value already established by another loaded skill.
-- Choose between the SDK and direct API calls yourself. When the request or an existing Sinch dependency already decides the approach, follow it. Otherwise default to the official Sinch SDK for the resolved language, and use direct API calls only when no official SDK covers that language or operation. State the chosen approach in your reply; the user can override it.
+- Choose between the SDK and direct API calls yourself. When the request or an existing Sinch dependency already decides the approach, follow it. Otherwise default to the official Sinch SDK for the resolved language, and use direct API calls only when no official SDK covers that language. When the SDK covers the language but does not implement the API or operation, and that API uses project-level authentication (OAuth2 with project access keys), keep the SDK and call it through its low-level HTTP client if it has one (Node.js `sinch.http` 1.9.0+, Python `sinch_client.http` 2.5.0+, Java `SinchClient.http()` 2.5.0+; see `sinch-sdks`): authentication, token refresh, 429 retries and error handling then come from the SDK. The .NET SDK has no such client and uses plain direct HTTP. State the chosen approach in your reply; the user can override it.
 - Separate code generation from execution. A request to generate code is not approval to call a live API.
 
 ## 2. Evidence Tiers

@@ -135,11 +135,9 @@ func clientRequiresRegistrationCredentials(_ client: SinchRTC.SinchClient,
 ### Authentication & authorization
 When `SinchClient` starts with a given user ID, you must provide an authorization token (JWT) to register with Sinch.
 Implement `clientRequiresRegistrationCredentials(_:withCallback:)` and supply a JWT signed with a key derived from the Application Secret.
-<!-- Claude: read this URL for additional auth details if needed -->
 Read https://developers.sinch.com/docs/in-app-calling/ios/auth.md
 
 In general it is not suggested to embed the Application Secret in a production application.
-<!-- Claude: Ask the user whether it can be embedded! -->
 Ask the user whether it can be embedded.
 If it can be embedded:
 The Swift reference application on [GitHub](https://github.com/sinch/rtc-reference-applications/tree/master/ios) includes a `SinchJWT.swift` helper that demonstrates how to create and sign the JWT locally. It can also be found in `assets/SinchJWT.swift`. Read and adapt it.
