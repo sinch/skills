@@ -1,11 +1,11 @@
 ---
 name: sinch-onboarding
-description: "Sign-up and guided testing for Sinch: takes a user with no account, or one on a free trial, through creating an account, a first access key, and phase-by-phase tests up to a live sender. Can start from a short launcher prompt that carries the user's account data (Claude Code, Lovable, or ChatGPT). Use when the user has no Sinch account, wants to sign up, wants to try or test Sinch, says 'help me onboard to Sinch', is on a Sinch free trial, wants to send a first test SMS in the US or another country, wants to go from trial to production, or pastes a launcher prompt. SMS (US and global) has a guide today; other products are planned. Connecting the agent itself (CLI, skills, Docs MCP) belongs to sinch-get-started; for API details outside onboarding, use the product skill such as sinch-sms or sinch-10dlc."
+description: "Sign-up and guided testing for Sinch: takes a user with no account, or one on a free trial, through creating an account, a first access key, and phase-by-phase tests up to a live sender. Can start from a short launcher prompt that carries the user's account data (Claude Code, Lovable, or ChatGPT). Use when the user has no Sinch account, wants to sign up, wants to try or test Sinch, says 'help me onboard to Sinch', is on a Sinch free trial, wants to send a first test SMS in the US or another country, wants to make a first AI phone call with Voice Relay, wants to go from trial to production, or pastes a launcher prompt. SMS (US and global) and an AI phone line with Voice API v2 / Voice Relay have guides today; other products are planned. Connecting the agent itself (CLI, skills, Docs MCP) belongs to sinch-get-started; for API details outside onboarding, use the product skill such as sinch-sms, sinch-10dlc, or sinch-voice-api-v2."
 metadata:
   author: Sinch
   version: 1.1.0
   category: Onboarding
-  tags: onboarding, getting-started, free-trial, first-message, sms, us, 10dlc, sender-id, lovable, claude-code, chatgpt, launcher-prompt
+  tags: onboarding, getting-started, free-trial, first-message, sms, us, 10dlc, sender-id, lovable, claude-code, chatgpt, launcher-prompt, voice, voice-v2, voice-relay, ai-phone-line
   uses:
     - sinch-authentication
     - sinch-sdks
@@ -76,7 +76,7 @@ If the words match more than one row (for example "OTP" fits SMS and Verificatio
 | `PRODUCT` | Matches | Cues | Owner skills | Status |
 |-----------|---------|------|--------------|--------|
 | `sms` | sms, text, texting, text message, a2p, 10dlc, sender id | a Conversation API app ID; sends with channel `SMS`; `SINCH_SMS_SENDER_ID` | `sinch-sms`, `sinch-conversation-api`, `sinch-10dlc`, `sinch-numbers-api` | Available |
-| `voice-v2` | voice v2, voice api v2, voice relay, voice, calls, phone calls, ivr, text-to-speech, batch calling, ai voice agent | Voice API v2 code or webhooks (`/v2/projects/.../calls`, `call.*` CloudEvents); `SINCH_PROJECT_ID` with `SINCH_KEY_ID` | `sinch-voice-api-v2` | Planned |
+| `voice-v2` | voice v2, voice api v2, voice relay, voice, calls, phone calls, ivr, text-to-speech, batch calling, ai voice agent | Voice API v2 code or webhooks (`/v2/projects/.../calls`, `call.*` CloudEvents); `SINCH_PROJECT_ID` with `SINCH_KEY_ID` | `sinch-voice-api-v2`, `sinch-numbers-api`, `sinch-authentication` | Available |
 | `voice` | voice v1, voice api v1, callout, conference, conferencing | Voice API v1 callbacks (ICE/ACE/PIE) or `/calling/v1`; `SINCH_APPLICATION_KEY` | `sinch-voice-api` | Planned |
 | `verification` | verification, verify a phone number, otp, 2fa, flashcall | Verification API code; `SINCH_APPLICATION_KEY` | `sinch-verification-api` | Planned |
 | `rcs` | rcs, rich messaging, rich cards | an RCS sender or agent | `sinch-rcs` | Planned |
@@ -92,6 +92,7 @@ If the words match more than one row (for example "OTP" fits SMS and Verificatio
 | `sms` | `us` — every recipient is a US number | [references/sms/us.md](references/sms/us.md) |
 | `sms` | `global` — recipients outside the US and Canada | [references/sms/global.md](references/sms/global.md), which reuses Phases 1–6 of us.md |
 | `sms` | Canada | No guide yet. Canada shares the +1 country code but has its own rules; say so and stop. |
+| `voice-v2` | any — single guide | [references/voice-v2.md](references/voice-v2.md) |
 
 Take `REGION` from the launcher, then from the recipients the user names or has verified. A mix of US and non-US recipients needs both guides; run the US guide first. A product with a single guide ignores `REGION`.
 

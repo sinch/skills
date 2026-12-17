@@ -39,6 +39,9 @@ Match each launcher line to a variable by its variable name (`PROJECT_ID`) or on
 | `SENDER_NUMBER` | sender, trial number | no | List the project's numbers (read-only). On a trial, use the trial number the dashboard shows; ask if there is more than one candidate. |
 | `VERIFIED_DESTINATIONS` | verified numbers, verified destinations | no | Ask once, at the end of Phase 1, before the Phase 1 → 2 checkpoint that names one. The user sees them in the dashboard. Treat an unlisted number as unverified. |
 | `MAX_VERIFIED_DESTINATIONS` | max verified numbers | no | Leave unset; if the dashboard reports a limit, use it. Do not assume one. |
+| `VOICE_NUMBER` | voice number, test number | no | List the project's active numbers (read-only). A trial account has one free test number; ask if there are several candidates. |
+| `SERVICE_ID` | service id, voice service id | no | After credentials work, list the project's Voice API v2 services (read-only). A new account has one default service: use it. Several: ask which. |
+| `WSS_ENDPOINT` | relay url, wss endpoint, tunnel url | no | Ask once in Phase 3: the public `wss://` address of the user's Voice Relay server (their tunnel). Never invent it; it must start `wss://` and have no trailing slash. |
 | `SERVICE_PLAN_ID` | service plan id | no | Needed only from the go-live phase. Ask once, with help to find it in the dashboard. |
 | `RECOMMENDED_TOPUP` | recommended top-up, upgrade amount | no | Do not suggest an amount. Point the user to the dashboard's upgrade page. |
 | `COSTS` | costs, prices | no | Leave unset. Before any paid step, state the cost only from the launcher, the dashboard (as the user reads it), or a canonical Sinch page fetched this session; otherwise say the cost is unconfirmed and ask the user to check before approving. |
@@ -59,4 +62,4 @@ Never invent an ID, number, date, or price. When a value changes (a new sender n
 
 ## Keep facts in one place
 
-Non-secret values (`PROJECT_ID`, `APP_ID`, `APP_REGION`, `SENDER_NUMBER`, `VERIFIED_DESTINATIONS`) are configuration, not secrets: keep them in one server-side config location the integration reads, and tell the user which file or setting holds them, so they can see, change, or remove them. Secrets go only in the secret store the agent adapter names.
+Non-secret values (`PROJECT_ID`, `APP_ID`, `APP_REGION`, `SENDER_NUMBER`, `VERIFIED_DESTINATIONS`, `VOICE_NUMBER`, `SERVICE_ID`, `WSS_ENDPOINT`) are configuration, not secrets: keep them in one server-side config location the integration reads, and tell the user which file or setting holds them, so they can see, change, or remove it. Secrets go only in the secret store the agent adapter names.

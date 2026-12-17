@@ -25,7 +25,7 @@ Files this entry point needs:
 |------|------|
 | `SKILL.md` | First: its router picks the product, region, and guide |
 | `references/inputs.md` | Before the first reply |
-| The guide the router picks | Before the first reply. Today: `references/sms/us.md`, or `references/sms/global.md`, which also needs `references/sms/us.md` because it reuses Phases 1–6 from it. |
+| The guide the router picks | Before the first reply. Today: `references/sms/us.md`, or `references/sms/global.md`, which also needs `references/sms/us.md` because it reuses Phases 1–6 from it; for Voice Relay (an AI phone line), `references/voice-v2.md`. |
 | `references/shared-policy.md` | Once per conversation, before the first API call |
 
 ## Start

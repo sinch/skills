@@ -19,7 +19,7 @@ Files this entry point needs:
 |------|------|
 | `SKILL.md` | First: step 0 settles the account, and its router picks the product, region, and guide |
 | `references/inputs.md` | Before the first reply |
-| The guide the router picks | Before the first reply. Today: `references/sms/us.md`, or `references/sms/global.md`, which also needs `references/sms/us.md` because it reuses Phases 1–6 from it. |
+| The guide the router picks | Before the first reply. Today: `references/sms/us.md`, or `references/sms/global.md`, which also needs `references/sms/us.md` because it reuses Phases 1–6 from it; for Voice Relay (an AI phone line), `references/voice-v2.md`. |
 | `references/shared-policy.md` | Once per conversation, before the first code or command that calls Sinch |
 
 On a network error or a 5xx response, retry once. On a 404, do not retry. If a file still cannot be read, stop before greeting the user or starting Phase 1: name the file and the URL you tried, and ask the user to check the launcher's link. Do not run onboarding from memory, from search results, or from this file alone.
