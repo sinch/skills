@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file. Individual skills have their own versions in metadata.
 
+## 2026-12-23
+
+### Changed
+
+- `sinch-sdks` v1.5.0 — Java now has the same task-oriented references as Node.js and Python, and all SDK versions are current.
+  - New `references/java/` (`init`, `architecture`, `errors`, `pagination`, `http-client`, `custom-transport`, `sinch-events`), checked against the Java SDK 2.6.0 source. It replaces `references/sdk-init-java.md`.
+  - Java coverage includes lazy config validation, regions, retries (uncapped `Retry-After`), timeouts, `close()`, JUL logging, `ApiException` codes (Verification `errorCode`, `0` for network and non-JSON errors), `ListResponse` pagination, `SinchClient.http()` (2.5.0+), proxies via `HttpProxyConfiguration` (no pluggable transport) and the `sinchEvents()` handlers.
+  - Java 2.6.0 changes: `calls().logs()`, `svaml().validateCall()` / `validateBatch()` (`validate()` is deprecated), and Email verification (Private Preview).
+  - Latest SDK versions updated to Node.js 1.10.0, Python 2.6.0 (Python 3.9–3.15) and Java 2.6.0. The Node.js and Python domain maps add `voice.v2.calls.logs` (call log entries), and Node.js adds `fax.blockRules` (number blocking rules).
+- `sinch-authentication` v1.5.1, `sinch-imported-numbers-hosting-orders` v1.4.1, `sinch-whatsapp` v1.4.1, `sinch-10dlc` v1.5.1 — Sinch Community links replaced with the matching Sinch Support articles.
+- `sinch-onboarding` v1.1.1 — the URL fetching policy allows `support.sinch.com` instead of `community.sinch.com`.
+
+### Fixed
+
+- `sinch-conversation-api` v2.3.1 — `create_webhook.cjs`, `get_webhook.cjs` and `update_webhook.cjs` print `(hidden)` instead of the webhook `secret` and OAuth `client_secret` in the API response. RCS channel property links point to the current docs pages.
+- `sinch-10dlc` v1.5.1 — the campaign document upload endpoint is `uploadCampaignFile:submit`, not `uploadCampaignFiles:submit`. Links to the upload, brand vetting and 2FA email reference pages updated.
+- `sinch-rcs` v1.4.1 — channel property, setup and message type links point to the current docs pages.
+- `sinch-fax-api` v1.4.1 — the Node.js getting started link points to the current docs page.
+
 ## 2026-12-03
 
 ### Changed

@@ -3,7 +3,7 @@ name: sinch-imported-numbers-hosting-orders
 description: Import, host, qualify, and text-enable phone numbers for Sinch SMS using the Imported Numbers and Hosting Orders API. Use when importing non-Sinch numbers as DCA, creating hosting orders, qualifying numbers for text-enablement, managing LOA workflows, or checking hosting order status.
 metadata:
   author: Sinch
-  version: 1.4.0
+  version: 1.4.1
   category: Numbers
   tags: imported-numbers, hosting-orders, text-enablement, dca, loa
   uses:
@@ -157,7 +157,7 @@ Ask for: `phoneNumber`, `regionCode`, `servicePlanId`. Optional: `campaignId`, `
 - [ ] 1. Import number via `POST /importedNumbers`
 - [ ] 2. Verify: `GET /importedNumbers/{phoneNumber}`
 
-> Numbers with their own NNID must complete [NNID provisioning](https://community.sinch.com/t5/10DLC/How-can-you-provision-a-Network-Number-ID-NNID/ta-p/7040) first.
+> Numbers with their own NNID must complete [NNID provisioning](https://support.sinch.com/hc/en-us/articles/55657452930451-How-can-you-provision-a-NetNumber-ID-NNID) first.
 
 **API docs**: [Import number](https://developers.sinch.com/docs/numbers/api-reference/imported-hosting/imported-numbers/importnumberservice_importnumber.md) → [Get imported number](https://developers.sinch.com/docs/numbers/api-reference/imported-hosting/imported-numbers/importnumberservice_getimportednumber.md)
 
@@ -247,5 +247,5 @@ See [references/callbacks.md](references/callbacks.md) for full payload schema, 
 
 - [API Reference](https://developers.sinch.com/docs/numbers/api-reference/imported-hosting.md)
 - [OpenAPI Spec (YAML)](https://developers.sinch.com/_bundle/docs/numbers/api-reference/imported-hosting.yaml?download)
-- [NNID Provisioning](https://community.sinch.com/t5/10DLC/How-can-you-provision-a-Network-Number-ID-NNID/ta-p/7040)
+- [NNID Provisioning](https://support.sinch.com/hc/en-us/articles/55657452930451-How-can-you-provision-a-NetNumber-ID-NNID)
 - [LLMs.txt (full docs index)](https://developers.sinch.com/llms.txt)

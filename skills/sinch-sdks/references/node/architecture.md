@@ -1,4 +1,4 @@
-> **Not a schema.** Orientation to how the Node.js SDK is organized and named. Method names, parameters, enum values and wire field names change between releases: confirm them in the [SDK reference](https://developers.sinch.com/sdk/sinch-sdk-node/latest/index.html) and the product's canonical API docs before writing code that depends on them.
+> **Not a schema.** Orientation to how the Node.js SDK is organized and named. Method names, parameters, enum values and wire field names change between releases: confirm them in the [SDK docs](https://developers.sinch.com/docs/sdks/node) and the product's canonical API docs before writing code that depends on them.
 
 # Node.js SDK — Architecture and Conventions
 
@@ -6,16 +6,16 @@ Calls are reached through the client by domain, usually followed by a resource a
 
 ## Domain map
 
-| Property on `SinchClient` | Product | Resources / methods (v1.9.0) |
+| Property on `SinchClient` | Product | Resources / methods (v1.10.0) |
 |---------------------------|---------|------------------------------|
 | `conversation` | Conversation API | `app`, `capability`, `consents`, `contact`, `conversation`, `events`, `messages`, `projectSettings`, `templatesV1`, `templatesV2`, `transcoding`, `webhooks` (singular names) |
 | `sms` | SMS API | `batches`, `deliveryReports`, `groups`, `inbounds` |
 | `numbers` | Numbers API | flat methods `list`, `get`, `update`, `release`, `checkAvailability`, `searchForAvailableNumbers`, `rent`, `rentAny`, emergency-address methods; resources `availableRegions`, `callbacks` (`availableNumber` and `activeNumber` are deprecated duplicates) |
 | `numberLookup` | Number Lookup v2 | `lookup` |
-| `voice.v2` | Voice API v2 (preview) | `calls`, `batches`, `sessions`, `services`, `svaml` |
+| `voice.v2` | Voice API v2 (preview) | `calls` (with `calls.logs`), `batches`, `sessions`, `services`, `svaml` |
 | `voice` | Voice API v1 | `callouts`, `calls`, `conferences`, `applications` |
 | `verification` | Verification API | `verifications`, `verificationStatus` |
-| `fax` | Fax API | `faxes`, `services`, `coverPages`, `faxToEmail` (`emails` is a deprecated alias) |
+| `fax` | Fax API | `faxes`, `services`, `coverPages`, `blockRules`, `faxToEmail` (`emails` is a deprecated alias) |
 | `provisioning` | Provisioning API (partial) | `webhooks`, `rcs.accounts` (activities and comments only) |
 | `elasticSipTrunking` | Elastic SIP Trunking (deprecated) | `sipTrunks`, `sipEndpoints`, `accessControlList`, `credentialLists`, `countryPermissions`, `phoneNumbers`, `calls`, `callBlockingRules`, `projects` |
 | `http` | any Sinch API | `get`, `post`, `put`, `patch`, `delete`, `postFormData` — see [http-client.md](http-client.md) |

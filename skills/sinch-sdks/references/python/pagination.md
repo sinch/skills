@@ -1,4 +1,4 @@
-> **Not a schema.** How list pagination works in the Python SDK. Confirm which methods paginate, and their filter parameters, in the [SDK reference](https://developers.sinch.com/sdk/sinch-sdk-python/latest).
+> **Not a schema.** How list pagination works in the Python SDK. Confirm which methods paginate, and their filter parameters, in the [SDK docs](https://developers.sinch.com/docs/sdks/python).
 
 # Python SDK — Pagination
 

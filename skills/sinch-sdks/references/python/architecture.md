@@ -1,4 +1,4 @@
-> **Not a schema.** Orientation to how the Python SDK is organized and named. Method names, parameters, enum values and wire field names change between releases: confirm them in the [SDK reference](https://developers.sinch.com/sdk/sinch-sdk-python/latest) and the product's canonical API docs before writing code that depends on them.
+> **Not a schema.** Orientation to how the Python SDK is organized and named. Method names, parameters, enum values and wire field names change between releases: confirm them in the [SDK docs](https://developers.sinch.com/docs/sdks/python) and the product's canonical API docs before writing code that depends on them.
 
 # Python SDK — Architecture and Conventions
 
@@ -6,13 +6,13 @@ Calls are reached through the client by domain, usually followed by a resource a
 
 ## Domain map
 
-| Attribute on `SinchClient` | Product | Resources / methods (v2.5.0) |
+| Attribute on `SinchClient` | Product | Resources / methods (v2.6.0) |
 |----------------------------|---------|------------------------------|
 | `conversation` | Conversation API | `apps`, `capability`, `consents`, `contacts`, `conversations`, `event_destinations`, `events`, `messages`, `project_settings`, `transcoding`, `templates`; `sinch_events(secret)` |
 | `sms` | SMS API | `batches`, `delivery_reports`, `inbounds`, `groups`; `sinch_events(secret)` |
 | `numbers` | Numbers API | flat methods `list`, `get`, `update`, `release`, `check_availability`, `rent`, `rent_any`, `search_for_available_numbers`; resources `regions`, `event_destinations`; `sinch_events(secret)` |
 | `number_lookup` | Number Lookup v2 | `lookup` |
-| `voice.v2` | Voice API v2 (preview) | `calls`, `batches`, `sessions`, `services`, `svaml`; `sinch_events` |
+| `voice.v2` | Voice API v2 (preview) | `calls` (with `calls.logs`), `batches`, `sessions`, `services`, `svaml`; `sinch_events` |
 | `http` | any Sinch API | `get`, `post`, `put`, `patch`, `delete`, `post_form_data` — see [http-client.md](http-client.md) |
 | `authentication` | OAuth token | `get_auth_token()`, `set_auth_token()`; treat tokens as secrets |
 | `configuration` | client settings | see [init.md](init.md) |

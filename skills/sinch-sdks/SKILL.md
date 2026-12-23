@@ -3,7 +3,7 @@ name: sinch-sdks
 description: "Sinch SDK installation and client initialization for Node.js, Python, Java, and .NET. Use when installing a Sinch SDK, creating and configuring the SDK client (`SinchClient`, credentials, regions, retries, timeouts, logging), checking which products an SDK version supports, building a multi-product client, or using SDK features such as error handling, pagination, the low-level HTTP client, a custom HTTP transport or proxy, and Sinch Events (webhooks) helpers. For In-App Calling SDKs, see sinch-in-app-calling."
 metadata:
   author: Sinch
-  version: 1.4.0
+  version: 1.5.0
   category: Core
   tags: sdk, node, python, java, dotnet, sinch-client, installation
   uses:
@@ -62,11 +62,11 @@ encoding you only saw in a summary.
 
 ## SDK Installation
 
-| Language | Package | Install | Latest (as of 2026-12-03) | Runtime |
+| Language | Package | Install | Latest (as of 2026-12-23) | Runtime |
 |----------|---------|---------|---------------------------|---------|
-| Node.js | `@sinch/sdk-core` | `npm install @sinch/sdk-core` | 1.9.0 | Node.js 18, 20, 22 |
-| Python | `sinch` | `pip install sinch` | 2.5.0 | Python 3.9–3.14 |
-| Java | `com.sinch.sdk:sinch-sdk-java` | Maven dependency | 2.5.0 | Java 8, 11, 17, 21, 25 |
+| Node.js | `@sinch/sdk-core` | `npm install @sinch/sdk-core` | 1.10.0 | Node.js 18, 20, 22 |
+| Python | `sinch` | `pip install sinch` | 2.6.0 | Python 3.9–3.15 |
+| Java | `com.sinch.sdk:sinch-sdk-java` | Maven dependency | 2.6.0 | Java 8, 11, 17, 21, 25 |
 | .NET | `Sinch` | `dotnet add package Sinch` | 1.5.1 | .NET 6, 7, 8 |
 
 Versions move often — check the registry (Links) for the current release before pinning one. All four SDKs are **server-side only**; never ship them in browser, mobile, or desktop clients, as that exposes your credentials.
@@ -105,7 +105,7 @@ When a product is not supported in the user's chosen SDK:
   |-----|-----------------------|-------|
   | Node.js | `sinch.http` ([http-client](references/node/http-client.md)) | 1.9.0 |
   | Python | `sinch_client.http` ([http-client](references/python/http-client.md)) | 2.5.0 |
-  | Java | `SinchClient.http()` | 2.5.0 |
+  | Java | `SinchClient.http()` ([http-client](references/java/http-client.md)) | 2.5.0 |
   | .NET | none | use direct HTTP |
 
 The URL, body and query still come from the product's canonical API docs.
@@ -128,7 +128,8 @@ What exists today:
 
 - **Node.js:** [init](references/node/init.md), [architecture](references/node/architecture.md), [errors](references/node/errors.md), [pagination](references/node/pagination.md), [http-client](references/node/http-client.md), [custom-transport](references/node/custom-transport.md), [sinch-events](references/node/sinch-events.md).
 - **Python:** [init](references/python/init.md), [architecture](references/python/architecture.md), [errors](references/python/errors.md), [pagination](references/python/pagination.md), [http-client](references/python/http-client.md), [custom-transport](references/python/custom-transport.md), [sinch-events](references/python/sinch-events.md).
-- **Java and .NET:** only the initialization reference for now: [Java](references/sdk-init-java.md), [.NET](references/sdk-init-dotnet.md). Their `references/<language>/` folders will follow the same layout and replace these files.
+- **Java:** [init](references/java/init.md), [architecture](references/java/architecture.md), [errors](references/java/errors.md), [pagination](references/java/pagination.md), [http-client](references/java/http-client.md), [custom-transport](references/java/custom-transport.md), [sinch-events](references/java/sinch-events.md).
+- **.NET:** only the initialization reference for now: [.NET](references/sdk-init-dotnet.md). Its `references/dotnet/` folder will follow the same layout and replace this file.
 
 ## Key Concepts
 
@@ -157,7 +158,7 @@ What exists today:
 - **Not all products are available in all SDKs** — Check the Product Coverage table before recommending an SDK. For an unsupported product with project-level auth, use the SDK's low-level HTTP client (Node.js 1.9.0+, Python 2.5.0+, Java 2.5.0+); .NET has none, so use direct HTTP calls.
 - **Voice v1 and Verification use application credentials; Voice v2 does not** — v2 uses project Access Keys. Don't give a Voice v2 client an application key/secret.
 - **SMS API is end-of-sale** — Prefer the Conversation API for new integrations. Projects created after 2026-04-15 must use service plan credentials for SMS.
-- **Breaking changes in minor releases** — e.g. Node.js 1.5.0 stopped re-exporting `@sinch/sdk-client` from domain packages (import from `@sinch/sdk-core`), Node.js 1.7.0 and Python 2.3.0 renamed Voice v2 `onFail`/`on_fail` to `onFailure`/`on_failure`, Node.js 1.8.0 changed the Fax `coverPages.list()` type. Read the release notes when upgrading.
+- **Breaking changes in minor releases** — e.g. Node.js 1.5.0 stopped re-exporting `@sinch/sdk-client` from domain packages (import from `@sinch/sdk-core`), Node.js 1.7.0 and Python 2.3.0 renamed Voice v2 `onFail`/`on_fail` to `onFailure`/`on_failure`, Node.js 1.8.0 changed the Fax `coverPages.list()` type, Java 2.6.0 changed the return type of Voice v2 `RecordingOptions.getDestination()`. Read the release notes when upgrading.
 - **SDKs auto-refresh OAuth2 tokens** — No need to manually handle token expiry when using SDKs.
 
 ## Links

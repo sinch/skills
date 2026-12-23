@@ -1,4 +1,4 @@
-> **Not a schema.** Hooking into the Node.js SDK's HTTP layer (headers, proxies, TLS, test doubles). Confirm interface and field names in the [SDK reference](https://developers.sinch.com/sdk/sinch-sdk-node/latest/index.html) before shipping.
+> **Not a schema.** Hooking into the Node.js SDK's HTTP layer (headers, proxies, TLS, test doubles). Confirm interface and field names in the [SDK docs](https://developers.sinch.com/docs/sdks/node) before shipping.
 
 # Node.js SDK — Custom transport
 

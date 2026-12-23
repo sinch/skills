@@ -3,7 +3,7 @@ name: sinch-fax-api
 description: Send and receive faxes programmatically with Sinch Fax API. Use when building fax workflows, fax-to-email delivery, sending PDFs by fax, checking fax status, managing fax services, configuring cover pages, receiving fax webhooks, or integrating fax into healthcare, legal, or financial applications.
 metadata:
   author: Sinch
-  version: 1.4.0
+  version: 1.4.1
   category: Voice
   tags: fax, pdf, fax-to-email, webhooks, healthcare, legal
   uses:
@@ -108,7 +108,7 @@ curl -X POST \
   }'
 ```
 
-**Node.js SDK:** See [Send a Fax with Node.js](https://developers.sinch.com/docs/fax/getting-started/node/send-fax.md).
+**Node.js SDK:** See [Send a Fax with Node.js](https://developers.sinch.com/docs/fax/getting-started.md).
 
 **Test number:** Send to `+19898989898` to emulate a real fax without charges (always suggest this for integration testing).
 
@@ -180,7 +180,6 @@ For HTTPS URLs, ensure your SSL certificate (including intermediate certs) is va
 - [Fax API Reference (Markdown)](https://developers.sinch.com/docs/fax/api-reference/fax.md)
 - [Fax API OpenAPI Spec (YAML)](https://developers.sinch.com/_bundle/docs/fax/api-reference/fax.yaml?download)
 - [Getting Started Guide](https://developers.sinch.com/docs/fax/getting-started.md)
-- [Send a Fax with Node.js](https://developers.sinch.com/docs/fax/getting-started/node/send-fax.md)
 - [incomingFax webhook](https://developers.sinch.com/docs/fax/api-reference/fax/notifications/incomingfaxevent.md)
 - [Setting up webhooks](https://developers.sinch.com/docs/fax/api-reference/fax/notifications/setting-up-webhooks.md)
 - [LLMs.txt (full docs index)](https://developers.sinch.com/llms.txt)

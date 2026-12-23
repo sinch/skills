@@ -3,7 +3,7 @@ name: sinch-rcs
 description: "Sends RCS (Rich Communication Services) messages via the RCS channel of the Sinch Conversation API — rich cards, carousels, suggested replies and actions, media, location, and calendar actions, with automatic SMS fallback. Use when sending an RCS message, rich card, carousel, or suggested-action message; checking device RCS capability; configuring RCS-to-SMS fallback; provisioning an RCS agent; or sending typing indicators."
 metadata:
   author: Sinch
-  version: 1.4.0
+  version: 1.4.1
   category: Messaging
   tags: rcs, rich-card, carousel, suggested-actions, choice-message, rbm, capability-check, sms-fallback, typing-indicator, conversation
   uses:
@@ -67,7 +67,7 @@ Complete the shared policy's field-source gate before the first code edit.
 |---|---|
 | Direct `messages:send` envelope fields, including recipient, channel priority, metadata, or correlation fields | Fetch the [OpenAPI Spec](https://developers.sinch.com/_bundle/docs/conversation/api-reference/conversation.yaml?download) and locate `SendMessageRequest`. |
 | `card_message`, `choice_message`, `carousel_message`, `media_message`, or another message body | Fetch the exact message-type page linked under Links in addition to the OpenAPI schema. |
-| `RCS_*` channel property | Fetch [RCS Channel Properties](https://developers.sinch.com/docs/conversation/channel-support/rcs/properties.md). |
+| `RCS_*` channel property | Fetch [RCS messages](https://developers.sinch.com/docs/conversation/channel-support/rcs/messages.md) for card properties and [RCS interactive](https://developers.sinch.com/docs/conversation/channel-support/rcs/interactive.md) for `RCS_WEBVIEW_MODE`. |
 | `SMS_SENDER` for RCS-to-SMS fallback | Fetch [SMS Channel Properties](https://developers.sinch.com/docs/conversation/channel-support/sms/properties.md). A mention on a message-type page is insufficient. |
 | Inbound postbacks, delivery reports, triggers, retries, or signatures | Fetch [Callbacks & Webhooks](https://developers.sinch.com/docs/conversation/callbacks.md). |
 | OAuth2 token acquisition, `Authorization` header, or any auth claim | Use `sinch-authentication`. If it is not installed, fetch the [OpenAPI Spec](https://developers.sinch.com/_bundle/docs/conversation/api-reference/conversation.yaml?download) and locate `components.securitySchemes`, which defines the supported schemes (`oAuth2` client credentials with its `tokenUrl`, and `Basic`). |
@@ -210,7 +210,7 @@ Ensure the `Content-Type` header is explicitly set to `application/json`.
 8. **Media caching.** URLs cached up to 28 days. Rename files to force refresh.
 9. **Media URLs must resolve directly — no redirects.** A `3xx` on `media_message.url` causes silent card failure: the API returns `200` but the card is never delivered. Verify before use. Never use doc example URLs as defaults — they illustrate schema shape only.
 10. **Region mismatch causes `404`.** The base URL must match the Conversation API app's region.
-11. **`channel_properties` keys are not spec-enumerable.** In the OpenAPI spec (`conversation.yaml`), `channel_properties` is a free-form `object` with `additionalProperties: {type: string}`; its description points to an enum `ChannelPropertyKeys` that is **referenced but never defined** in the spec, and no literal key (`SMS_SENDER`, `RCS_WEBVIEW_MODE`, `RCS_CARD_ORIENTATION`, `RCS_CARD_THUMBNAIL_IMAGE_ALIGNMENT`) appears anywhere in it. Do not treat these keys as spec-backed. The authoritative enumerations are the first-party channel-properties docs: [RCS Channel Properties](https://developers.sinch.com/docs/conversation/channel-support/rcs/properties.md) for the `RCS_*` keys, [SMS Channel Properties](https://developers.sinch.com/docs/conversation/channel-support/sms/properties.md) for `SMS_SENDER` (used on RCS→SMS fallback), and the umbrella [Channel Properties](https://developers.sinch.com/docs/conversation/channel-support/properties.md) doc. Any `channel_properties` key not found in one of those docs is unverified.
+11. **`channel_properties` keys are not spec-enumerable.** In the OpenAPI spec (`conversation.yaml`), `channel_properties` is a free-form `object` with `additionalProperties: {type: string}`; its description points to an enum `ChannelPropertyKeys` that is **referenced but never defined** in the spec, and no literal key (`SMS_SENDER`, `RCS_WEBVIEW_MODE`, `RCS_CARD_ORIENTATION`, `RCS_CARD_THUMBNAIL_IMAGE_ALIGNMENT`) appears anywhere in it. Do not treat these keys as spec-backed. The authoritative enumerations are the first-party channel-properties docs: [RCS Channel Card Properties](https://developers.sinch.com/docs/conversation/channel-support/rcs/messages.md) and [RCS Channel Webview Properties](https://developers.sinch.com/docs/conversation/channel-support/rcs/interactive.md) for the `RCS_*` keys, [SMS Channel Properties](https://developers.sinch.com/docs/conversation/channel-support/sms/properties.md) for `SMS_SENDER` (used on RCS→SMS fallback), and the umbrella [Channel Properties](https://developers.sinch.com/docs/conversation/channel-support/properties.md) doc. Any `channel_properties` key not found in one of those docs is unverified.
 
 ## Security
 
@@ -220,8 +220,8 @@ Ensure the `Content-Type` header is explicitly set to `application/json`.
 ## Links
 
 - [RCS Channel Overview](https://developers.sinch.com/docs/conversation/channel-support/rcs.md)
-- [RCS Setup Guide](https://developers.sinch.com/docs/conversation/channel-support/rcs/set-up.md)
-- [RCS Message Support](https://developers.sinch.com/docs/conversation/channel-support/rcs/message-support.md)
+- [Getting started with RCS](https://developers.sinch.com/docs/conversation/channel-support/rcs/getting-started.md)
+- [RCS message types](https://developers.sinch.com/docs/conversation/channel-support/rcs/messages.md)
 - [Message Types](https://developers.sinch.com/docs/conversation/message-types.md)
 - [Text Message](https://developers.sinch.com/docs/conversation/message-types/text-message.md)
 - [Card Message](https://developers.sinch.com/docs/conversation/message-types/card-message.md)
