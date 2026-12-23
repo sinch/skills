@@ -1,4 +1,4 @@
-> **Not a schema.** Replacing or tuning the Python SDK's HTTP transport (proxies, `httpx`, TLS, test doubles). Confirm class and field names in the [SDK reference](https://developers.sinch.com/sdk/sinch-sdk-python/latest) before shipping.
+> **Not a schema.** Replacing or tuning the Python SDK's HTTP transport (proxies, `httpx`, TLS, test doubles). Confirm class and field names in the [SDK docs](https://developers.sinch.com/docs/sdks/python) before shipping.
 
 # Python SDK — Custom transport
 

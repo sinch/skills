@@ -3,7 +3,7 @@ name: sinch-authentication
 description: Configures Sinch API credentials and authentication. Use when setting up OAuth2, Basic auth, application signing, or API keys for any Sinch product including Conversation API, Voice, Verification, Numbers, Fax, and Mailgun. Also use when troubleshooting 401 Unauthorized, 403 Forbidden, invalid signature, or credential errors against any Sinch API. For SDKs usage, see sinch-sdks.
 metadata:
   author: Sinch
-  version: 1.5.0
+  version: 1.5.1
   category: Core
   tags: authentication, oauth2, basic-auth, api-keys, credentials
 ---
@@ -200,5 +200,5 @@ Public Documentation Links (agent-friendly):
 - Verification Auth Docs: https://developers.sinch.com/docs/verification/api-reference/authentication.md
 - Mailgun Auth Docs: https://documentation.mailgun.com/docs/mailgun/api-reference/mg-auth.md
 - In-App Calling: https://developers.sinch.com/docs/in-app-calling/overview.md
-- How to Create Access Keys: https://community.sinch.com/t5/Conversation-API/How-do-I-create-new-Access-Keys-for-use-with-the-Conversation/ta-p/8120
+- How to Create Access Keys: https://support.sinch.com/hc/en-us/articles/53281968342803-How-do-I-create-new-Access-Keys-for-use-with-the-Conversation-API
 - Sinch Docs: https://developers.sinch.com/llms.txt

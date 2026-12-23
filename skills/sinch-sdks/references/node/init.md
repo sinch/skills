@@ -1,4 +1,4 @@
-> **Not a schema.** Orientation for installing, initializing and configuring the Node.js SDK (`@sinch/sdk-core`). Before stating a parameter name, accepted value, default or signature in shipped code or prose, confirm it in the [Node.js SDK docs](https://developers.sinch.com/docs/sdks/node) or the [SDK reference](https://developers.sinch.com/sdk/sinch-sdk-node/latest/index.html).
+> **Not a schema.** Orientation for installing, initializing and configuring the Node.js SDK (`@sinch/sdk-core`). Before stating a parameter name, accepted value, default or signature in shipped code or prose, confirm it in the [Node.js SDK docs](https://developers.sinch.com/docs/sdks/node).
 
 # Node.js SDK — Installation, Initialization and Configuration
 
@@ -139,7 +139,7 @@ const sinch = new SinchClient({
 - At `debug`, every non-2xx response is logged with its method, full URL and response headers (not bodies). URLs can contain phone numbers (Numbers paths, for example), so in production use a level-aware logger with `debug` off.
 - Warnings cover defaulted or unknown regions, ignored credentials and deprecations. Read them during development.
 
-## Not available in 1.9.0
+## Not available in 1.10.0
 
 - No SDK domain for Porting, Number Order, Imported Numbers, 10DLC, or most of Provisioning: use `sinch.http` ([http-client.md](http-client.md)).
 - Elastic SIP Trunking (`sinch.elasticSipTrunking`) is deprecated since 1.6.0 and will be removed in SDK v2: use `sinch.http` for new code.

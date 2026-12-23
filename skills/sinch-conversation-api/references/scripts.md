@@ -19,6 +19,7 @@ Each script prints a short usage hint when invoked with `--help`.
 | Script | Purpose |
 |--------|---------|
 | `common/sinch_client.cjs` | Shared helper that constructs an authenticated `SinchClient` from env vars. Imported by the other scripts — not a standalone entry point. |
+| `common/redact_secrets.cjs` | Shared helper that hides webhook secrets in printed API responses. Not a standalone entry point. |
 | `common/list_messages.cjs` | List recent messages for a project. Useful for verifying sends and inspecting delivery state. |
 
 ## Channel send scripts (moved)

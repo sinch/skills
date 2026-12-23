@@ -1,4 +1,4 @@
-> **Not a schema.** Orientation for installing, initializing and configuring the Python SDK (`sinch`). Before stating a parameter name, accepted value, default or signature in shipped code or prose, confirm it in the [Python SDK docs](https://developers.sinch.com/docs/sdks/python) or the [SDK reference](https://developers.sinch.com/sdk/sinch-sdk-python/latest).
+> **Not a schema.** Orientation for installing, initializing and configuring the Python SDK (`sinch`). Before stating a parameter name, accepted value, default or signature in shipped code or prose, confirm it in the [Python SDK docs](https://developers.sinch.com/docs/sdks/python).
 
 # Python SDK — Installation, Initialization and Configuration
 
@@ -10,7 +10,7 @@ Related: [architecture.md](architecture.md) (client → domain → method map). 
 pip install sinch
 ```
 
-- Python 3.9–3.14. Dependencies: `requests` (default transport) and `pydantic>=2`.
+- Python 3.9–3.15. Dependencies: `requests` (default transport) and `pydantic>=2`.
 - **Synchronous client only.** The async client was removed in 2.0.0. In an async app, run SDK calls in a thread or executor.
 - **Server-side only.** Never ship the SDK, or its credentials, in browser, mobile or desktop code.
 - Check [PyPI](https://pypi.org/project/sinch/) for the current release before pinning; the version to recommend lives in the `sinch-sdks` SKILL.md.

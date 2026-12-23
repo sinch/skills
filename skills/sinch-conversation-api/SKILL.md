@@ -3,7 +3,7 @@ name: sinch-conversation-api
 description: "Sends and receives omnichannel messages via the Sinch Conversation API across SMS, MMS, RCS, WhatsApp, Viber, Facebook Messenger, Instagram, Telegram, KakaoTalk, LINE, and WeChat. Covers the API layer: apps, contacts, conversations, processing modes, message types, webhooks and callbacks, templates, batch sending, channel fallback, and transcoding. Use when building or modifying a Sinch messaging integration, handling inbound messages or delivery receipts via webhooks, sending multi-channel or batch messages, or managing Conversation API apps, contacts, and webhooks. Also covers the optional per-app add-ons: Consent Management (opt-in/opt-out keywords, consent lists, Primary/Secondary modes) and Smart Conversations (sentiment, NLU intents, image comprehension, PII masking, offensive content analysis, speech-to-text, and inbound message redaction). For channel-specific guidance, use the sinch-sms, sinch-mms, sinch-rcs, or sinch-whatsapp skills."
 metadata:
   author: Sinch
-  version: 2.3.0
+  version: 2.3.1
   category: Messaging
   tags: conversation, messaging, sms, whatsapp, rcs, mms, viber, facebook-messenger, instagram, telegram, kakaotalk, line, wechat, webhooks, callbacks, inbound, templates
   uses:
@@ -60,7 +60,7 @@ Complete the shared policy's field-source gate before the first code edit.
 |---|---|
 | Any direct Conversation API request or response field | Fetch the [OpenAPI Spec](https://developers.sinch.com/_bundle/docs/conversation/api-reference/conversation.yaml?download) and locate the exact operation schema; for sends, start with `SendMessageRequest`. |
 | Message content such as `card_message`, `choice_message`, or `text_message` | Fetch the exact page under [Message Types](https://developers.sinch.com/docs/conversation/message-types.md) in addition to the OpenAPI schema. |
-| Any `channel_properties` key | Fetch the exact owning channel page. Use [SMS Channel Properties](https://developers.sinch.com/docs/conversation/channel-support/sms/properties.md) for `SMS_SENDER` and [RCS Channel Properties](https://developers.sinch.com/docs/conversation/channel-support/rcs/properties.md) for `RCS_*` keys. A mention on a message-type page is insufficient. |
+| Any `channel_properties` key | Fetch the exact owning channel page. Use [SMS Channel Properties](https://developers.sinch.com/docs/conversation/channel-support/sms/properties.md) for `SMS_SENDER` and [RCS messages](https://developers.sinch.com/docs/conversation/channel-support/rcs/messages.md) and [RCS interactive](https://developers.sinch.com/docs/conversation/channel-support/rcs/interactive.md) for `RCS_*` keys (`RCS_WEBVIEW_MODE` is on the interactive page). A mention on a message-type page is insufficient. |
 | Callback payloads, triggers, retries, or signatures | Fetch [Callbacks & Webhooks](https://developers.sinch.com/docs/conversation/callbacks.md). |
 | OAuth2 token acquisition, `Authorization` header, or any auth claim | Use `sinch-authentication`. If it is not installed, fetch the [OpenAPI Spec](https://developers.sinch.com/_bundle/docs/conversation/api-reference/conversation.yaml?download) and locate `components.securitySchemes`, which defines the supported schemes (`oAuth2` client credentials with its `tokenUrl`, and `Basic`). |
 

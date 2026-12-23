@@ -37,6 +37,7 @@
  */
 
 const client = require("../common/sinch_client.cjs");
+const { redactSecrets } = require("../common/redact_secrets.cjs");
 const { parseArgs } = require("node:util");
 
 const projectId = client.getEnv("SINCH_PROJECT_ID");
@@ -145,7 +146,7 @@ async function createWebhook() {
 
     console.log("\nWebhook created successfully!");
     console.log("Webhook ID:", result.id);
-    console.log("Full response:", JSON.stringify(result, null, 2));
+    console.log("Full response:", JSON.stringify(result, redactSecrets, 2));
   } catch (error) {
     console.error("\nError creating webhook:");
     console.error(error.message);

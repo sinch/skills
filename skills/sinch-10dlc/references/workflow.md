@@ -138,15 +138,15 @@ For the full field reference, constraints, and a complete curl example, see [Cam
 
 Set `attachments: true` when creating the campaign (Step 4) to delay submission until documents are uploaded.
 
-- **Endpoint:** `POST /v1/projects/{projectId}/uploadCampaignFiles:submit`
+- **Endpoint:** `POST /v1/projects/{projectId}/uploadCampaignFile:submit`
 - **Required fields:** `campaignInternalId` (the `campaignRegistrationId` from Step 4), `submitCampaign` (boolean)
 - **File object:** `fileName`, `fileContent` (base64-encoded), `fileCategory` (integer enum: 1=PRIVACY_POLICY, 2=TERMS_AND_CONDITIONS, 3=CALL_TO_ACTION, 4=OPT_IN, 5=MMS)
 - **Limits:** max 10MB per file, max 5 files per category
 - **Workflow:** set `submitCampaign: false` for all but the last file, then `submitCampaign: true` on the final upload to submit the campaign
 
-*(Summary only — confirm exact names/encoding/enums against the authoritative [Upload Supporting Documents](https://developers.sinch.com/docs/10dlc-registration/api-reference/10dlc-registration/10dlc-campaign-registration/campaignregistrationexternalservice_uploadcampaignfiles.md) doc before implementing.)*
+*(Summary only — confirm exact names/encoding/enums against the authoritative [Upload Supporting Documents](https://developers.sinch.com/docs/10dlc-registration/api-reference/10dlc-registration/10dlc-campaign-registration/campaignregistrationexternalservice_uploadcampaignfile.md) doc before implementing.)*
 
-See [Upload Supporting Documents](https://developers.sinch.com/docs/10dlc-registration/api-reference/10dlc-registration/10dlc-campaign-registration/campaignregistrationexternalservice_uploadcampaignfiles.md) for request/response details.
+See [Upload Supporting Documents](https://developers.sinch.com/docs/10dlc-registration/api-reference/10dlc-registration/10dlc-campaign-registration/campaignregistrationexternalservice_uploadcampaignfile.md) for request/response details.
 
 ## Step 6: Wait for Campaign Approval
 

@@ -3,7 +3,7 @@ name: sinch-whatsapp
 description: "Sends WhatsApp Business messages via the WhatsApp channel of the Sinch Conversation API — text, media, interactive, and Meta-approved template messages. Covers the 24-hour customer service window, template approval, opt-in requirements, and media specifications. Use when sending a WhatsApp message or WhatsApp template, re-engaging users outside the 24-hour window, handling WhatsApp opt-ins, or debugging failed WhatsApp sends."
 metadata:
   author: Sinch
-  version: 1.4.0
+  version: 1.4.1
   category: Messaging
   tags: whatsapp, whatsapp-business, template, 24-hour-window, service-window, opt-in, meta, interactive-message, conversation
   uses:
@@ -229,8 +229,8 @@ Approval process:
 - [WhatsApp Template Support](https://developers.sinch.com/docs/conversation/channel-support/whatsapp/template-support.md)
 - [WhatsApp Message Support](https://developers.sinch.com/docs/conversation/channel-support/whatsapp/message-support.md)
 - [Provisioning API — WhatsApp Templates](https://developers.sinch.com/docs/provisioning-api/api-reference/provisioning-api/whatsapp-templates.md)
-- [What is a message template? (Sinch Community)](https://community.sinch.com/t5/WhatsApp/What-is-a-message-template-and-why-are-they-necessary/ta-p/6857)
-- [Why was my template rejected? (Sinch Community)](https://community.sinch.com/t5/WhatsApp/Why-was-my-WhatsApp-message-template-rejected/ta-p/11997)
+- [What is a message template? (Sinch Support)](https://support.sinch.com/hc/en-us/articles/53560747177875-What-is-a-WhatsApp-template-message-and-why-are-they-necessary)
+- [Why was my template rejected? (Sinch Support)](https://support.sinch.com/hc/en-us/articles/53658330739603-Why-was-my-WhatsApp-message-template-rejected)
 - [Messages API Reference](https://developers.sinch.com/docs/conversation/api-reference/conversation/messages.md) — OVERVIEW only; no request-body schema. Use the OpenAPI YAML for the body.
 - [OpenAPI Spec (YAML)](https://developers.sinch.com/_bundle/docs/conversation/api-reference/conversation.yaml?download) — **AUTHORITATIVE for request/response bodies.** Grep it for the schema you need (e.g. `SendMessageRequest`).
 - [Node.js SDK Reference](https://developers.sinch.com/docs/conversation/sdk/node/syntax-reference.md)
